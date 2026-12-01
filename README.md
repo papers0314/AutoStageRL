@@ -42,7 +42,7 @@ to the matching embodiment (`b1z1`, `b1z1_drawer`, `b1z1_carry`, `g1d1`,
 
 ```bash
 H2Q_EMBODIMENT=b1z1 python eureka.py env=b1z1_pickmulti \
-  sample=2 num_gpus=2 train_gpu=0 model=google/gemini-3.1-pro \
+  sample=4 num_gpus=2 train_gpu=0 model=google/gemini-3.1-pro \
   max_iterations=5000 full_max_iterations=20000 \
   vlm.use_video=true vlm.use_stage_prompts=true vlm.use_gates=true \
   vlm.use_multi_component_fitness=true vlm.use_micro_iter=true \
