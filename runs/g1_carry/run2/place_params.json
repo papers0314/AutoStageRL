@@ -1,0 +1,54 @@
+{
+  "_meta": {
+    "step": 47500,
+    "stage": "place_bottle",
+    "iteration": 3,
+    "reasoning": "The frames confirm the robot is successfully placing the bottle on the goal table and opening the gripper, but the hands continue to linger very close to the object instead of fully retracting. I am further increasing `w_away`, `w_open`, and `w_placed` to provide a stronger incentive for moving the arms clear after release, which should push the placed rate consistently over the 20% threshold."
+  },
+  "schema": {
+    "w_lower_h": {
+      "value": 300.0,
+      "min": 100.0,
+      "max": 10000.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_lower_a": {
+      "value": 20.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_on_goal": {
+      "value": 150.0,
+      "min": 50.0,
+      "max": 5000.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_open": {
+      "value": 200.0,
+      "min": 30.0,
+      "max": 3000.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_away": {
+      "value": 350.0,
+      "min": 50.0,
+      "max": 5000.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_placed": {
+      "value": 600.0,
+      "min": 100.0,
+      "max": 10000.0,
+      "description": "regex-extracted from params.get default"
+    }
+  },
+  "params": {
+    "w_lower_h": 300.0,
+    "w_lower_a": 20.0,
+    "w_on_goal": 150.0,
+    "w_open": 200.0,
+    "w_away": 350.0,
+    "w_placed": 600.0
+  }
+}

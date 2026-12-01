@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "iter": 2,
+    "stage": "lift",
+    "resp": 1
+  },
+  "schema": {
+    "w_drop": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 20.0,
+      "description": "auto-extracted from drop (w)"
+    },
+    "w_success": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 20.0,
+      "description": "auto-extracted from success (w)"
+    },
+    "w_milestones": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 4.0,
+      "description": "auto-extracted from milestones (w)"
+    },
+    "w_height": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 10.0,
+      "description": "auto-extracted from height (w)"
+    }
+  },
+  "params": {
+    "w_drop": 10.0,
+    "w_success": 10.0,
+    "w_milestones": 2.0,
+    "w_height": 5.0
+  }
+}

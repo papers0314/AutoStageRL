@@ -1,0 +1,4 @@
+task: CURIPickMulti
+env_name: curi_pickmulti
+description: to perform human task shown in the demonstration video
+human_video: task-level/data/video/lift_demo.mp4

@@ -1,0 +1,111 @@
+# G1 + Dex1-1 drawer pull (paper task 2). = g1d1_pickmulti.yaml except the drawer block and the
+# squat / stop distances marked "drawer".
+env:
+  drawer:
+    handleHeight: 0.70          # stock Sektion cabinet on the floor; handle centre above ground (m)
+    handleXY: [-0.344, 0.0]     # closed-drawer handle centre; cabinet root at the origin, drawer opens toward -x
+    cabinetYaw: 3.14159265
+    cabinetFriction: 4.0        # = cubeFriction, as in
+    drawerDamping: 10.0         # N*s/m, IsaacGymEnvs FrankaCabinet value (URDF says 0.01: drawer squirts out of an off-centre pinch)
+    drawerFriction: 0.0
+    graspPointLocal: [0.32, 0.0, 0.009]   # handle grasp point for the Dex1 pad centre, drawer_top frame
+    heldDist: 0.04
+    heldMinForce: 1.0
+    openSuccessThreshold: 0.10  # declared before training
+    wristRollDeg: 90.0          # G1 task setting: jaws close vertically on the horizontal bar
+    arrivedGateDist: 0.75
+  # Grasp resumes the walk checkpoint. That scaler was fit with the arm idle (action std
+  # ~0.0002, goal std 1-5 mm) and clips at 5 std, so the hand can walk in to ~6 cm and then
+  # cannot see a finer correction. Same knobs as the pick grasp that learned.
+  # Applied on resume only; a blank H2Q_RESUME_* in the environment still disables them.
+  resumeStdMax: "0:0.3,1:0.3,2:0.3,6:0.3"
+  resumeObsStdMin: "6-18:0.1,32-38:0.2,39-45:0.05,46-47:0.1,49-55:0.5,58:0.5"
+  # The env clips actions to [-1, 1]. An unbounded mean walks past the clip, where the close
+  # term is flat, and never samples an open again (drawer grasp ended at gripper mean -2.2).
+  policyBoundDims: [0, 1, 2, 3, 4, 5, 6]
+  numEnvs: 256
+  numAgents: 1
+  envSpacing: 5.0
+  enableDebugVis: False
+  maxEpisodeLength: 150
+  controlFrequencyInv: 4
+  controlFrequencyLow: 8
+  clipObservations: 100.0
+  clipActions: 100.0
+  liftedSuccessThreshold: 0.35
+  liftedInitThreshold: 0.05
+  baseObjectDisThreshold: 0.56   # drawer: walk stop (pelvis to handle); probe stance 0.50
+  holdSteps: 25
+  smallValueSetZero: True
+  heightRateLimit: 0.04      # slightly faster squat within 150-step episode
+  noWalkBelowHeight: 0.70    # zero vx/wz while squatted; HOMIE never trained both together
+  ikOriWeight: 0.1   # position over orientation
+  armStiffness: 400.0        # b1z1 arm gains; HOMIE's soft upper-body gains could not track IK
+  armDamping: 40.0
+  ikPosClip: 0.25
+  armLeadMax: 0.15   # rad; bounds arm windup when the gripper is blocked
+  lockEeOrientation: true  # rotation actions [3:6] ignored; gripper keeps its start-of-episode orientation
+  heightActionMode: auto    # automatic squat at the table + stand-up after a firm hold; a9 = +-0.10 m adjustment
+  autoSquatDist: 0.56        # drawer: squat starts at the walk stop
+  autoSquatSlope: 0.0        # drawer: G1 task setting, floor squat
+  autoSquatIntercept: 0.46
+  autoSquatResidual: 0.0   # squat depth fully automatic
+  autoLiftHoldSteps: 100000  # drawer: no stand-up after a hold
+  autoSquatContactN: 150.0   # torso/pelvis hits only; knees under thin table allowed
+  autoSquatReadyTol: 0.04    # squat-then-reach unlock
+  autoReachArmHeight: 0.60   # also unlock once pelvis below this
+  autoMicroStepDist: 0.05    # creep while hand still this far from cube
+  autoMicroStepStop: 0.48    # drawer: creep no closer than this (knees clear the cabinet face)
+  autoMicroStepVx: 0.25      # > HOMIE 0.15 deadzone; soft enough to spare cube
+  autoMicroStepWz: 0.40      # > HOMIE 0.35 yaw deadzone
+  autoAlignYaw: 1.57         # no heading gate (tight gate blocked right-arm approach)
+  autoReachAfterSquat: true  # freeze arm until squat settles, then reach, then micro-step
+  armGoalTableClearance: 0.03   # pad-centre goal floor above the tabletop
+  maxWanderDist: 4.0          # reset if the pelvis leaves its cell (measured from the cabinet here)
+  armReachRadius: 0.0        # 0 = no sphere clamp; box limits only
+  cubeEdgeBand: [0.03, 0.05] # nearer edge; deeper placements are often unreachable
+  armGravityComp: True        # gravity compensation as a target offset
+  armSeed: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]   # hanging start; a forward start destabilises the lower-body controller
+  tableTopRange: [0.30, 0.65]   # same 0.5 m width as b1z1 (0.0-0.5), shifted to the G1 reach
+  tableThickness: 0.04         # thin top so knees fit under
+  cubeSize: 0.05
+  cubeDensity: 100.0
+  cubeFriction: 4.0
+  tableFriction: 0.3
+  asset:
+    assetRoot: "data/asset/g1_dex1"
+    assetFileRobot: g1_dex1_locked_obb.urdf
+  controller:
+    onnx: "data/wbc_policy/g1_homie_deploy_clipfixed.onnx"
+    yawScale: 0.5
+  gripper:
+    force: 15.0
+    kc: 2000.0
+    kdc: 50.0
+
+physics_engine: "physx"
+
+sim:
+  dt: 0.005
+  substeps: 1
+  up_axis: "z"
+  use_gpu_pipeline: True
+  gravity: [0.0, 0.0, -9.81]
+  physx:
+    num_threads: 4
+    solver_type: 1
+    use_gpu: True
+    num_position_iterations: 8
+    num_velocity_iterations: 1
+    contact_offset: 0.01
+    rest_offset: 0.0
+    bounce_threshold_velocity: 0.5
+    max_depenetration_velocity: 1.0
+    default_buffer_size_multiplier: 10.0
+    max_gpu_contact_pairs: 16777216   # sized for full_num_envs; 1M overflowed at table
+
+reward:
+  scales: {}
+
+sensor:
+  enableCamera: False

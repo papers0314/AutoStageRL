@@ -1,0 +1,14 @@
+@torch.jit.script
+<<REWARD_SIGNATURE>>
+    # YOUR IMPLEMENTATION HERE
+    ...
+    return total_reward, reward_dict_with_components
+
+CRITICAL CONSTRAINT: Your function MUST accept ALL <<N_ARGS>> arguments shown above,
+in EXACTLY this order, with EXACTLY these names and type annotations.
+Do NOT add arguments. Do NOT remove arguments. Do NOT reorder arguments.
+You may IGNORE any argument you don't use inside the function body, but
+the argument list must remain complete and unchanged. The runtime will
+pass all <<N_ARGS>> arguments positionally — any signature mismatch crashes training.
+The `params: Dict[str, float]` argument is PART of this fixed signature — using it is expected and does not violate the signature constraint. Expose every numeric constant in your reward body (weights, scales, targets, temperatures, offsets) by reading it as `w = params.get("name", default)` instead of hardcoding literals; this lets constants be retuned during training without regenerating code. Never reassign or shadow `params` inside the function (no `params = {...}`).
+Keep any contact-force reward term's weight comparable to the proximity/maintenance terms (within roughly 2-3x). A force term that dominates the total reward teaches violent squeezing that destroys the grasp behavior it was meant to encourage.

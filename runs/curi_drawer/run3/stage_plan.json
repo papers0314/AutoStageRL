@@ -1,0 +1,52 @@
+[
+  {
+    "name": "approach",
+    "description": "Drive the mobile base toward the cabinet and park at an appropriate distance while facing the handle.",
+    "mask_arm": true,
+    "progress_variables": [
+      "base_yaw_quat",
+      "robot_base_pos",
+      "handle_pos"
+    ],
+    "advance_condition": {
+      "metric": "arrived_base_obj_dis",
+      "op": "<",
+      "threshold": 0.9,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "reach_and_grasp",
+    "description": "Reach the arm out to align the gripper pad with the handle, then close the jaws to establish a firm grasp.",
+    "mask_arm": false,
+    "progress_variables": [
+      "actions",
+      "curr_dist",
+      "gripper_force"
+    ],
+    "advance_condition": {
+      "metric": "grasp_rate",
+      "op": ">",
+      "threshold": 0.2,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "open_drawer",
+    "description": "Pull the arm backward while maintaining the grip to open the drawer to the required distance.",
+    "mask_arm": false,
+    "progress_variables": [
+      "actions",
+      "curr_dist",
+      "gripper_force",
+      "drawer_open",
+      "drawer_opened"
+    ],
+    "advance_condition": {
+      "metric": "opened_rate",
+      "op": ">",
+      "threshold": 0.2,
+      "sustain_readings": 5
+    }
+  }
+]

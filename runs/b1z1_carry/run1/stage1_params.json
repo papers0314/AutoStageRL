@@ -1,0 +1,88 @@
+{
+  "_meta": {
+    "iter": 1,
+    "stage": "grasp_bottle",
+    "resp": 0
+  },
+  "schema": {
+    "w_reach": {
+      "value": 8.0,
+      "min": 4.0,
+      "max": 400.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "k_reach": {
+      "value": 4.0,
+      "min": 2.0,
+      "max": 200.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_arm": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "arm_step_scale": {
+      "value": 0.02,
+      "min": 0.01,
+      "max": 1.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_close": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "k_close": {
+      "value": 50.0,
+      "min": 25.0,
+      "max": 2500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "close_dist_threshold": {
+      "value": 0.06,
+      "min": 0.03,
+      "max": 3.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_force": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "force_clamp_max": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_grasp": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "grasp_threshold": {
+      "value": 0.01,
+      "min": 0.005,
+      "max": 0.5,
+      "description": "regex-extracted from params.get default"
+    }
+  },
+  "params": {
+    "w_reach": 8.0,
+    "k_reach": 4.0,
+    "w_arm": 2.0,
+    "arm_step_scale": 0.02,
+    "w_close": 5.0,
+    "k_close": 50.0,
+    "close_dist_threshold": 0.06,
+    "w_force": 2.0,
+    "force_clamp_max": 10.0,
+    "w_grasp": 5.0,
+    "grasp_threshold": 0.01
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "_meta": {
+    "iter": 2,
+    "stage": "open_drawer",
+    "resp": 0
+  },
+  "schema": {
+    "w_dist": {
+      "value": 3.0,
+      "min": 1.5,
+      "max": 150.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_force": {
+      "value": 1.5,
+      "min": 0.75,
+      "max": 75.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_open_prog": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_open_vel": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_success": {
+      "value": 20.0,
+      "min": 10.0,
+      "max": 1000.0,
+      "description": "regex-extracted from params.get default"
+    }
+  },
+  "params": {
+    "w_dist": 3.0,
+    "w_force": 1.5,
+    "w_open_prog": 10.0,
+    "w_open_vel": 5.0,
+    "w_success": 20.0
+  }
+}

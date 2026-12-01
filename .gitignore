@@ -1,0 +1,36 @@
+# Hydra workspaces
+outputs/
+
+# Internal reward-generation check (not released)
+tools/generation_exam.py
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# Editor / system
+.vscode/
+.idea/
+*.swp
+.DS_Store
+experiments/
+tmp/
+CLAUDE (4).md
+*.bak
+*.bak_*
+
+# Local scratch
+task-level/bc_runs/
+*.v5bak
+*.v6bak
+
+# Not published
+thesis_gso_summary/
+.cursor/
+*.zip
+Demo2stage paper/
+/export
+/python
+tools/gate_stats_out.txt
+tools/local_logs.json

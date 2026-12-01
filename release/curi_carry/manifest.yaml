@@ -1,0 +1,266 @@
+# CURI, paper task 3 (bottle carry). Same robot facts as curi; the object is an upright
+# bottle (task-level/envs/carry_common.py). Descriptions are facts only.
+# carry_route is filled from the scripted trace, not copied from G1.
+name: curi_carry
+description: CURI (Summit-XLS wheeled base, clover torso, two Franka Panda arms with parallel grippers); right arm carries an upright bottle between two tables; left arm tucked
+env_preamble: '
+
+  Robot: wheeled mobile base with a torso, a 7-DoF right arm and a 1-DoF parallel gripper. The left arm is held still. There are no legs. The base cannot fall and cannot step sideways.
+
+  Start condition each episode: the robot stands approximately 2 meters from a
+
+  table. An upright bottle stands on that table. A second table of the same height
+
+  stands beside it, 1.20 m to the robot''s right, with a gap between
+
+  the tables. Nothing is pretrained; driving to the start table, grasping, holding
+
+  and placing must be produced by your staged training.
+
+  The walk between the tables is driven by the environment: once the bottle has been
+
+  held for 10 consecutive steps, the base backs off a step while turning right to face
+
+  the goal table''s row, drives along -y, turns back left to face the goal table, steps
+
+  forward or back until the bottle is short of the goal table''s centre and stands.
+
+  The policy''s drive and turn actions are ignored from then on (unless the hold
+
+  is lost for 5 steps on the way). The policy keeps the arm and the gripper, so it
+
+  must keep the bottle in the hand during the drive, then set it down and let go.
+
+  The chest overhangs 0.64 m ahead of the base centre and its underside is 0.98 m
+
+  above the floor. With the fingers pointing down, the arm grasps the bottle when it
+
+  is 0.77-0.99 m ahead of the base centre. Until the bottle is held the environment
+
+  also drives the base: it turns to face the bottle and stops with it 0.85 m ahead
+
+  of the base centre, so the policy''s drive and turn actions are ignored for the whole
+
+  episode. An object closer than about 0.70 m sits under the chest.
+
+  The arm starts once the base has stopped at the table, with the tucked hand
+
+  about 0.5 m from the bottle, so reaching and grasping happen in the same stage.
+
+  Measured grasps that kept the bottle upright brought the open hand above the cap,
+
+  lined the pad up sideways within about 2.5 cm, lowered onto the bottle, and
+
+  closed once the jaws straddled it. A finger that meets the bottle from the side
+
+  or diagonally knocks it over. A real hold reads curr_dist about 0.06 m; the pad
+
+  cannot sit closer than about 0.05 m to the bottle centre, and a close command
+
+  with curr_dist beyond about 0.10 m does not engage the bottle. A tip (bottle_up
+
+  below 0.5) ends the episode. Carry and place come after the bottle is held.
+
+  '
+variables:
+  curr_dist: '(N,) 3D distance from the gripper pad centre (between the two fingertip pads, 0.10 m beyond the hand along the finger direction) to the bottle centre (m). A hold sits with the pad about 0.056 m above the bottle centre: the palm has to stay clear of the cap. About 0.065 m beside the bottle, at the same height, is not a hold. The jaws engage the bottle when curr_dist is below about 0.08 m and do not beyond about 0.10 m; the pad never gets within 0.03 m of the centre. When the base has stopped, the tucked hand is still about 0.5 m from the bottle'
+  closest_dist: '(N,) minimum curr_dist reached this episode (m)'
+  base_obj_dis: '(N,) horizontal distance from the base centre to the bottle centre (meters). Until the bottle is held the environment drives the base to 0.85 m from it'
+  min_base_obj_dis: '(N,) minimum base_obj_dis reached this episode (m)'
+  ee_pos: '(N,3) gripper pad centre in world frame (m). The arm moves it 0.02 m per step in the base yaw frame. A hand that descends before it is within about 0.025 m sideways of the bottle hits the bottle with a finger and tips it; descending from about 0.15 m above the bottle centre once lined up does not. On a hold the jaws straddle the bottle and the pad stops about 0.056 m above the bottle centre, clear of the cap'
+  ee_orn: '(N,4) hand orientation quaternion [x,y,z,w]; hand +Z points from the wrist toward the fingertips; the two fingers close along hand +Y. The wrist stays at its start orientation, fingers down, so the jaws close horizontally on the upright bottle'
+  base_yaw_quat: '(N,4) base yaw-only quaternion [x,y,z,w]; yaw = atan2(2(w*z + x*y), 1 - 2(y^2 + z^2)). Yaw is about 0 at spawn (facing the start table along world +x) and -pi/2 when facing the goal table along world -y. actions[:, 0:3] are in this frame'
+  bottle_pos: '(N,3) bottle centre in world frame (m). The bottle is a cylinder 0.06 m across and 0.18 m tall; its collision is a 5 cm box. At rest its centre is 0.09 m above a table top, so the cap is about 0.09 m above the centre'
+  robot_base_pos: '(N,3) base centre in world frame (m); robot_base_pos[:, 2] is ~0.05 (the base is planar)'
+  robot_base_vel: '(N,3) base linear velocity in world frame'
+  dof_vel: '(N,25) joint velocities: 4 wheels, torso yaw, 2 head, 7 left arm, 2 left fingers, 7 right arm, 2 right fingers'
+  actions: '(N,9) policy output as seen by rewards, clamped to [-1,1] except [6], which is clamped to [-3,1]; [0:3]=gripper pad target position change, 0.02 m times the clamped action per step (base yaw frame; [2] < 0 lowers the hand); [3:6]=no effect, the environment holds the fingers pointing down; [6]=gripper, SIGN determines physics (>=0 opens, <0 closes), magnitude does not. During the approach the fingers stay open until the bottle centre is between them (about 1.2 cm across the pad, 1.0 cm across the gap, and 4 to 8 cm along the fingers); a close command before that does not move the fingers, and once they do close the hand goal stays on the pad so it cannot keep driving through the bottle. A term clamped at 0 such as clamp(actions[:, 6], 0, 1) reads 0 until the gripper has already opened; [7]=forward drive cmd, [8]=turn cmd: both have no effect, the environment drives the base for the whole episode. The base cannot step sideways'
+  last_actions: '(N,9) previous policy output, same layout as actions'
+  commands: '(N,3) processed base commands [vx, 0, wz]. vy is always 0. wz > 0 turns left. Commands with |vx| <= 0.15 m/s and |wz| <= 0.35 rad/s are zeroed. The environment drives vx and wz itself for the whole episode (to 0.85 m from the bottle before the hold, along the carry route after it), so they are not the policy''s to choose'
+  gripper_force: '(N,) mean contact force on the two right fingers (N), counted only while the bottle centre is within 5.0 cm across the pad, 2.5 cm across the gap, and 9 cm along the fingers, and the pad is within 0.11 m of the bottle centre; 0 otherwise. It stays 0 while the jaws are still moving in, before the pads meet the bottle. The close command is actions[:, 6] < 0, which this reading does not see. A centred hold reads about 20 N; any hold reads above 0.1. Readings of thousands of newtons are not reliable'
+  goal_dist: '(N,) horizontal distance from the bottle centre to the goal table centre (m). The goal centre is 1.20 m from the start-table centre along world -y, with a 0.20 m gap between the edges. Both tops are at 0.85 m. About 1.22 at reset. The base does not start the carry route until the bottle is held, so this stays near 1.22 m until then'
+  carry_height: '(N,) bottle centre height above its resting height on a 0.85 m table (m); 0 when the bottle is standing on either table'
+  max_carry_height: '(N,) maximum carry_height reached this episode (m)'
+  bottle_up: '(N,) world-z component of the bottle axis; 1.0 upright, negative when upside down. A tip resets the episode (bottle_up below 0.5); a bottle knocked by a finger during the grasp leans past 0.6 before it falls'
+  on_goal: '(N,) 1.0 while the bottle is upright, nearly stopped, and its centre is over the goal table at resting height, else 0.0'
+  placed: '(N,) 1.0 while on_goal is 1 and the gripper is open with the pad centre more than 0.08 m from the bottle centre, else 0.0'
+  base_object_distance_threshold: 'float, 1.00 m. near_goal_stop is off for this task. The environment parks the base 0.85 m from the bottle before the hold'
+  global_step_counter: 'float, global training step counter'
+metrics:
+  grasp_rate: fraction of all envs holding the bottle (gripper closed, pad centre within 0.11 m of the bottle centre, more than 1 N on each jaw inside the jaw box, bottle_up above 0.5). Includes robots still driving in.
+  placed_rate: fraction of all envs whose bottle is standing on the goal table with the gripper open and clear, at the sampled step. Includes robots still driving in.
+  diag_frac_placed_ep: fraction of envs that have reached placed at least once this episode
+  diag_frac_on_goal: fraction of envs whose bottle is currently on the goal table, whether or not the gripper has let go
+  diag_frac_held_ep: fraction of envs that have held the bottle at least once this episode
+  diag_frac_carried_ep: fraction of envs that have held the bottle within 0.30 m of the goal-table centre at least once this episode. Includes robots still driving in.
+  goal_dist: mean horizontal distance from the bottle centre to the goal table centre (m), over every env, including robots still driving in or grasping (about 1.2 m for those)
+  min_base_obj_dis: mean over envs of min_base_obj_dis (meters). Includes robots still driving in. Arrived robots stop at 0.77-0.99 m.
+  arrived_base_obj_dis: mean base_obj_dis (meters) among envs already inside 1.15 m.
+  base_obj_dis: mean over envs of base_obj_dis (meters)
+  curr_dist: mean over envs of curr_dist (meters)
+  closest_dist: mean over envs of closest_dist (meters)
+  diag_frac_gripper_closed: fraction of envs with the gripper commanded closed
+metric_to_state:
+  min_base_obj_dis: {state: base_obj_dis, direction: decrease}
+  arrived_base_obj_dis: {state: base_obj_dis, direction: decrease}
+  base_obj_dis: {state: base_obj_dis, direction: decrease}
+  closest_dist: {state: curr_dist, direction: decrease}
+  curr_dist: {state: curr_dist, direction: decrease}
+  grasp_rate: {state: curr_dist, direction: decrease}
+  diag_frac_gripper_closed: {state: curr_dist, direction: decrease}
+  goal_dist: {state: goal_dist, direction: decrease}
+  diag_frac_carried_ep: {state: goal_dist, direction: decrease}
+  placed_rate: {state: on_goal, direction: increase}
+  diag_frac_placed_ep: {state: on_goal, direction: increase}
+  diag_frac_on_goal: {state: on_goal, direction: increase}
+engagement_metrics:
+- diag_frac_gripper_closed
+- grasp_rate
+distance_metrics:
+- base_obj_dis
+- closest_dist
+- curr_dist
+- min_base_obj_dis
+- arrived_base_obj_dis
+- goal_dist
+reward_signature:
+- {name: curr_dist, type: torch.Tensor}
+- {name: closest_dist, type: torch.Tensor}
+- {name: base_obj_dis, type: torch.Tensor}
+- {name: min_base_obj_dis, type: torch.Tensor}
+- {name: ee_pos, type: torch.Tensor}
+- {name: ee_orn, type: torch.Tensor}
+- {name: base_yaw_quat, type: torch.Tensor}
+- {name: bottle_pos, type: torch.Tensor}
+- {name: robot_base_pos, type: torch.Tensor}
+- {name: robot_base_vel, type: torch.Tensor}
+- {name: dof_vel, type: torch.Tensor}
+- {name: actions, type: torch.Tensor}
+- {name: last_actions, type: torch.Tensor}
+- {name: commands, type: torch.Tensor}
+- {name: gripper_force, type: torch.Tensor}
+- {name: goal_dist, type: torch.Tensor}
+- {name: carry_height, type: torch.Tensor}
+- {name: max_carry_height, type: torch.Tensor}
+- {name: bottle_up, type: torch.Tensor}
+- {name: on_goal, type: torch.Tensor}
+- {name: placed, type: torch.Tensor}
+- {name: base_object_distance_threshold, type: float}
+- {name: global_step_counter, type: float}
+- {name: params, type: 'Dict[str, float]'}
+reward_signature_text: "def compute_reward_eureka(\n    curr_dist: torch.Tensor, closest_dist: torch.Tensor,\n    base_obj_dis: torch.Tensor, min_base_obj_dis: torch.Tensor,\n    ee_pos: torch.Tensor, ee_orn: torch.Tensor, base_yaw_quat: torch.Tensor,\n    bottle_pos: torch.Tensor, robot_base_pos: torch.Tensor, robot_base_vel: torch.Tensor,\n    dof_vel: torch.Tensor, actions: torch.Tensor, last_actions: torch.Tensor,\n    commands: torch.Tensor, gripper_force: torch.Tensor,\n    goal_dist: torch.Tensor,\n    carry_height: torch.Tensor, max_carry_height: torch.Tensor,\n    bottle_up: torch.Tensor, on_goal: torch.Tensor, placed: torch.Tensor,\n    base_object_distance_threshold: float,\n    global_step_counter: float,\n    params: Dict[str, float],\n) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:"
+behavior_metric_regex:
+  grasp_rate: {pattern: 'grasp_rate=([0-9.]+)%', percent: true}
+  placed_rate: {pattern: 'placed_rate=([0-9.]+)%', percent: true}
+  diag_frac_placed_ep: {pattern: 'placed_ep=([0-9.]+)%', percent: true}
+  diag_frac_on_goal: {pattern: 'on_goal=([0-9.]+)%', percent: true}
+  diag_frac_held_ep: {pattern: 'held_ep=([0-9.]+)%', percent: true}
+  diag_frac_carried_ep: {pattern: 'carried_ep=([0-9.]+)%', percent: true}
+  goal_dist: {pattern: 'goal_dist=([0-9.]+)', percent: false}
+  diag_frac_gripper_closed: {pattern: 'frac_closed=([0-9.]+)%', percent: true}
+  min_base_obj_dis: {pattern: 'bdist_min\[mean\]=([0-9.]+)', percent: false}
+  arrived_base_obj_dis: {pattern: 'arrived\[mean\]=([0-9.]+)', percent: false}
+  base_obj_dis: {pattern: 'bdist\[mean\]=([0-9.]+)', percent: false}
+  curr_dist: {pattern: 'curr_dist\[min/mean/max\]=[0-9.]+/([0-9.]+)/', percent: false}
+  closest_dist: {pattern: 'closest\[min/mean\]=[0-9.]+/([0-9.]+)', percent: false}
+action_layout:
+  dim: 9
+  arm_goal: [0, 6]
+  gripper_index: 6
+  gripper_open_when: value >= 0
+  gripper_mock_close_value: -0.5
+  base_cmd: {lin_vel: 7, ang_vel: 8}
+lockable_groups:
+  mask_arm: arm joints and gripper held; arm goal deltas zeroed
+obs_summary: 'CURICarry environment (variables documented in stage prompt). Episodes last 300 policy steps of 0.16 s. An episode ends early if the base wanders more than 4 m from the start table, the gripper is more than 0.2 m above its target while the base is within 1.00 m of a bottle it is not holding, the bottle falls below the table tops, or the bottle tips over (bottle_up below 0.5). A bottle that has been lifted 0.35 m ends the episode only when it is more than 0.10 m from the pad and the place release has not started. The base cannot fall.'
+gate_model:
+  mock_state:
+    actions_dim: 9
+    last_actions_dim: 9
+    dof_vel_dim: 25
+    commands_dim: 3
+    engaged_jaw_force: 20.0
+    engaged_force_max_dist: 0.05
+    pelvis_height: 0.05
+    cube_pos: [-0.20, 0.0, 0.94]
+    table_height: 0.85
+    floats:
+      base_object_distance_threshold: 1.0
+      on_goal_at_success: 1.0
+      carried_goal_dist: 0.30
+  object_var: bottle_pos
+  object_noun: bottle
+  state_defaults: {bottle_up: 1.0, on_goal: 0.0, placed: 0.0, carry_height: 0.0, goal_dist: 1.22}
+  banked: {max_carry_height: carry_height}
+  success_flag: {var: placed, source: on_goal, threshold: on_goal_at_success, needs_hold: false}
+  grasp_owner_metrics: [grasp_rate]
+  lift_gate_metrics: []
+  initial_values:
+    base_obj_dis: 2.0
+    curr_dist: 1.7
+    goal_dist: 1.22
+    on_goal: 0.0
+    carry_height: 0.0
+  contact_var: curr_dist
+  contact_dist: 0.06
+  carry_hold_dist: 0.056   # pad above the bottle centre on a real hold
+  # Added to the near-object grasp probes (close, early-close, tip-in). A real
+  # hold reads about 0.06 m, so the 2.5 cm G1/B1 close probe would sit inside the cap.
+  hold_offset: 0.04
+  # The bottle tips during the grasp.
+  tip_gate: true
+  # Off: holding the hand during the drive dropped the grasp policy's bottle
+  # (carried_ep 0.1% with held_ep 54%). The code is envs/curi_carry._carry_route_hold.
+  carry_arm_hold: false
+  base_entry_dist: 0.89
+  engage_rise: 0.3
+  success_from_threshold: [min_base_obj_dis, arrived_base_obj_dis, base_obj_dis, closest_dist, curr_dist, goal_dist]
+  success_from_value:
+    placed_rate: on_goal_at_success
+    diag_frac_placed_ep: on_goal_at_success
+    diag_frac_on_goal: on_goal_at_success
+    diag_frac_carried_ep: carried_goal_dist
+  entry_from_success: [diag_frac_carried_ep]
+  carry_gate_metrics: [goal_dist, diag_frac_carried_ep]
+  auto_carry: true
+  goal_xy: [0.0, -1.20]
+  # Hold offset is forward and left in the base frame: about 1.01 m forward and 0.12 m left.
+  carry_hold_offset: [1.01, 0.12]
+  # Same six names as b1z1_carry. Poses are the base in the start-table frame.
+  # turn_right 15 steps, walk 25, turn_back 23, align 5 (7/8 placed).
+  carry_route:
+    - [entry, -1.04, -0.01, 0.0, 0.0, 0.0, 0]
+    - [turning_right, -1.34, 0.24, -0.61, -0.25, -0.6, 15]
+    - [walking, -1.16, -0.44, -1.571, 0.4, 0.0, 12]
+    - [at_row, -1.12, -1.22, -1.571, 0.4, 0.0, 13]
+    - [turning_back, -1.21, -1.33, -0.785, 0.0, 0.6, 23]
+    - [goal_stance, -1.20, -1.44, 0.0, 0.0, 0.0, 0]
+  carry_assist_horizon: 250
+  place_horizon: 200
+  place_arrive_h: 0.12
+  place_gate_metrics: [placed_rate, diag_frac_placed_ep]
+  place_z_tol: 0.04
+  place_clear_dist: 0.08
+  place_held_gripper: -1.0
+task_name: CURICarry
+max_stages: 4
+train_flags_off: [stop_pick, near_goal_stop]
+
+condition_bands:
+  curr_dist: {note: "snapshot mean includes the drive-in slice. Use closest_dist for reach conditions.", min_threshold: 0.15}
+  closest_dist: {note: "a held bottle reads 0.055-0.06 because the pad stays above the cap. The population mean also includes robots still driving in.", min_threshold: 0.08}
+  min_base_obj_dis: {note: "driving stops inside 1.00 m and a full-speed approach ends at 0.77-0.99 m. The population mean also includes robots still driving in.", min_threshold: 0.95}
+  base_obj_dis: {note: "snapshot mean includes robots still driving in.", min_threshold: 0.95}
+  arrived_base_obj_dis: {note: "mean among envs already inside 1.15 m. The drive stops at 1.00 m and the base comes to rest at 0.86-0.93 m, so a < bar must be at least 0.95.", min_threshold: 0.95}
+  grasp_rate: {note: "fraction of every env, including robots still driving in.", max_threshold: 0.50}
+  placed_rate: {note: "fraction of every env, including robots still driving in.", max_threshold: 0.40}
+  diag_frac_placed_ep: {max_threshold: 0.60}
+  goal_dist: {note: "snapshot mean over every env; robots still driving in or grasping sit at about 1.2 m. Certify the carry with diag_frac_carried_ep.", min_threshold: 0.70}
+  diag_frac_carried_ep: {note: "snapshot of every env, including ones that just reset or are still driving, so those read 0. A policy that carries about 80% of bottles per episode reads about 30% here. A bar above 0.30 is not reachable.", max_threshold: 0.30}
+  diag_frac_gripper_closed: {max_threshold: 0.9}
+scaffold_stop_gate:
+  metric: arrived_base_obj_dis
+  success_dist: 0.95
+  premature_dist: 1.20
+  entry_dist: 2.0
+  min_late_fraction: 0.15

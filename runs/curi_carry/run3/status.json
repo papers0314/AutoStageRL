@@ -1,0 +1,27 @@
+{
+  "training_seed": "102",
+  "stages": [
+    {
+      "name": "approach",
+      "met": true,
+      "checkpoint_step": 1500
+    },
+    {
+      "name": "grasp",
+      "met": true,
+      "checkpoint_step": 11625
+    },
+    {
+      "name": "carry",
+      "met": true,
+      "checkpoint_step": 32125
+    },
+    {
+      "name": "place",
+      "met": false,
+      "checkpoint_step": 56625
+    }
+  ],
+  "policy": "policy.pt",
+  "carry_policy": "carry_policy.pt"
+}

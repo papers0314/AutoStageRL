@@ -1,0 +1,67 @@
+{
+  "_meta": {
+    "iter": 0,
+    "stage": "approach_bottle",
+    "resp": 0
+  },
+  "schema": {
+    "target_d": {
+      "value": 0.38,
+      "min": 0.19,
+      "max": 19.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_dist_lin": {
+      "value": 1.5,
+      "min": 0.75,
+      "max": 75.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_min_dist_lin": {
+      "value": 1.5,
+      "min": 0.75,
+      "max": 75.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_close": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "temp_close": {
+      "value": 5.0,
+      "min": 5.0,
+      "max": 5.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "near_thresh": {
+      "value": 0.45,
+      "min": 0.225,
+      "max": 22.5,
+      "description": "regex-extracted from params.get default"
+    },
+    "stop_sigma": {
+      "value": 3.0,
+      "min": 1.5,
+      "max": 150.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_stop": {
+      "value": 1.5,
+      "min": 0.75,
+      "max": 75.0,
+      "description": "regex-extracted from params.get default"
+    }
+  },
+  "params": {
+    "target_d": 0.38,
+    "w_dist_lin": 1.5,
+    "w_min_dist_lin": 1.5,
+    "w_close": 2.0,
+    "temp_close": 5.0,
+    "near_thresh": 0.45,
+    "stop_sigma": 3.0,
+    "w_stop": 1.5
+  }
+}

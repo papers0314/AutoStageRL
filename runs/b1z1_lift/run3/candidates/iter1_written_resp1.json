@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "iter": 1,
+    "stage": "reach",
+    "resp": 1
+  },
+  "schema": {
+    "w_reach": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "auto-extracted from reach (w)"
+    },
+    "w_reach_exp": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "auto-extracted from reach_exp (w)"
+    }
+  },
+  "params": {
+    "w_reach": 5.0,
+    "w_reach_exp": 2.0
+  }
+}

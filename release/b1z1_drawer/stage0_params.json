@@ -1,0 +1,74 @@
+{
+  "_meta": {
+    "iter": 0,
+    "stage": "approach_and_reach",
+    "resp": 0
+  },
+  "schema": {
+    "target_base_dist": {
+      "value": 0.6,
+      "min": 0.3,
+      "max": 30.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "base_linear_weight": {
+      "value": 1.0,
+      "min": 0.5,
+      "max": 50.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "base_exp_weight": {
+      "value": 0.5,
+      "min": 0.25,
+      "max": 25.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "base_exp_scale": {
+      "value": 15.0,
+      "min": 7.5,
+      "max": 750.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "reach_linear_weight": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "reach_exp_weight": {
+      "value": 3.0,
+      "min": 1.5,
+      "max": 150.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "reach_exp_scale": {
+      "value": 15.0,
+      "min": 7.5,
+      "max": 750.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "jaw_gate_scale": {
+      "value": 15.0,
+      "min": 7.5,
+      "max": 750.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "jaw_up_weight": {
+      "value": 1.0,
+      "min": 0.5,
+      "max": 50.0,
+      "description": "regex-extracted from params.get default"
+    }
+  },
+  "params": {
+    "target_base_dist": 0.6,
+    "base_linear_weight": 1.0,
+    "base_exp_weight": 0.5,
+    "base_exp_scale": 15.0,
+    "reach_linear_weight": 2.0,
+    "reach_exp_weight": 3.0,
+    "reach_exp_scale": 15.0,
+    "jaw_gate_scale": 15.0,
+    "jaw_up_weight": 1.0
+  }
+}

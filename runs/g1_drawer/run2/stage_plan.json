@@ -1,0 +1,54 @@
+[
+  {
+    "name": "approach",
+    "description": "The robot must walk forward towards the cabinet and stop when the pelvis is within reaching distance of the handle.",
+    "mask_arm": true,
+    "progress_variables": [
+      "actions",
+      "base_obj_dis"
+    ],
+    "advance_condition": {
+      "metric": "arrived_base_obj_dis",
+      "op": "<",
+      "threshold": 0.48,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "reach_and_grasp",
+    "description": "The robot must move its hand to the handle, align the gripper vertically, and close the jaws to secure a grasp with sufficient force.",
+    "mask_arm": false,
+    "progress_variables": [
+      "actions",
+      "curr_dist",
+      "ee_orn",
+      "gripper_force",
+      "jaw_axis_up"
+    ],
+    "advance_condition": {
+      "metric": "grasp_rate",
+      "op": ">",
+      "threshold": 0.25,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "open_drawer",
+    "description": "The robot must pull its arm backward to slide the drawer open while actively maintaining a firm grasp on the handle.",
+    "mask_arm": false,
+    "progress_variables": [
+      "actions",
+      "curr_dist",
+      "drawer_open",
+      "drawer_opened",
+      "drawer_vel",
+      "gripper_force"
+    ],
+    "advance_condition": {
+      "metric": "opened_rate",
+      "op": ">",
+      "threshold": 0.25,
+      "sustain_readings": 5
+    }
+  }
+]

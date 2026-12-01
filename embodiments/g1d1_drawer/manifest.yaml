@@ -1,0 +1,186 @@
+# G1 + Dex1-1, paper task 2 (drawer pull). Same robot facts and keys as g1d1; the object is the
+# Sektion cabinet's top-drawer handle (task-level/envs/drawer_common.py). Descriptions are facts only.
+name: g1d1_drawer
+description: Unitree G1 humanoid (27-DoF, waist roll/pitch locked) + Dex1-1 parallel gripper on right wrist; HOMIE lower-body controller; Sektion cabinet top drawer
+env_preamble: '
+
+  Robot: humanoid with a 7-DOF arm and a 1-DOF gripper.
+
+  Start condition each episode: the robot stands approximately 1.7 meters from a
+
+  cabinet whose closed top drawer has a horizontal handle bar 0.70 m above the floor.
+
+  Nothing is pretrained; every skill the task requires, including locomotion, must be
+
+  produced by your staged training.
+
+  Arm horizontal reach: 0.35-0.45m from the pelvis.
+
+  '
+variables:
+  curr_dist: '(N,) 3D distance from the gripper pad centre (the grasp point between the two jaws) to the handle grasp point (m); the handle grasp point moves with the drawer'
+  closest_dist: '(N,) minimum curr_dist reached this episode (m)'
+  base_obj_dis: '(N,) horizontal distance from pelvis to the handle grasp point (meters); below 0.56 walking stops and the automatic squat starts'
+  min_base_obj_dis: '(N,) minimum base_obj_dis reached this episode (m)'
+  ee_pos: '(N,3) gripper pad centre in world frame (m)'
+  ee_orn: '(N,4) gripper orientation quaternion [x,y,z,w]; gripper +X points from the wrist toward the jaw tips; the two jaws close along gripper +Y. For this task the wrist is rolled 90 degrees, so the jaws close vertically onto the horizontal handle bar'
+  base_yaw_quat: '(N,4) pelvis yaw-only quaternion [x,y,z,w]. actions[:, 0:3] are in this frame: rotate (handle_pos - ee_pos) by the inverse of this quaternion before comparing it to those three actions'
+  handle_pos: '(N,3) handle grasp point in world frame (m); 0.70 m above the floor; it moves toward the robot as the drawer opens'
+  robot_base_pos: '(N,3) pelvis position in world frame (m); robot_base_pos[:, 2] is the measured pelvis height above the ground, ~0.74 m standing'
+  robot_base_vel: '(N,3) pelvis linear velocity in world frame (m/s)'
+  dof_vel: '(N,29) joint velocities (27 body joints + 2 gripper jaws)'
+  actions: '(N,10) policy output, clamped to [-1,1] as seen by rewards; [0:3]=gripper target position change (0.02 m per step, pelvis yaw frame); [3:6]=ignored (gripper orientation held fixed); [6]=gripper, SIGN determines physics (>=0 opens, <0 closes), and a hold needs the handle between the open jaws first; [7]=forward walk cmd; [8]=turn cmd; [9]=unused (the pelvis height is fully automatic)'
+  last_actions: '(N,10) previous policy output, same layout as actions'
+  commands: '(N,4) processed commands [vx, vy, wz, pelvis height]'
+  gripper_force: '(N,) mean contact force on the two gripper jaws (N), counted only while the pad centre is within 0.04 m of the handle grasp point; 0 in free air or when touching anything else; a real hold on the handle reads about 15 N'
+  drawer_open: '(N,) how far the top drawer is pulled out (m); 0 closed, 0.40 fully open'
+  max_drawer_open: '(N,) maximum drawer_open reached this episode (m)'
+  drawer_vel: '(N,) drawer opening speed (m/s), positive = opening'
+  drawer_opened: '(N,) 1.0 while the drawer is at least open_success_threshold (0.10 m) open AND held (gripper closed, pad centre within 0.04 m of the handle grasp point, more than 1 N on each jaw), else 0.0'
+  jaw_axis_up: '(N,) absolute world-z component of the jaw closing axis; 1.0 when the jaws close vertically'
+  open_success_threshold: 'float, success opening (0.10 m)'
+  base_object_distance_threshold: 'float, 0.56 m - walking and turning are switched off when base_obj_dis is below it'
+  global_step_counter: 'float, global training step counter'
+metrics:
+  grasp_rate: fraction of all envs holding the handle (gripper closed, pad centre within 0.04 m of the handle grasp point, more than 1 N on each jaw). Includes robots still walking in.
+  opened_rate: fraction of all envs whose drawer is at least 0.10 m open while held, at the sampled step. Includes robots still walking in.
+  diag_frac_opened_ep: fraction of envs that have reached opened (0.10 m open while held) at least once this episode
+  diag_held_open: mean drawer_open (meters) among envs counted in grasp_rate; 0 when none hold
+  diag_drawer_open: mean drawer_open over all envs (meters), held or not
+  diag_frac_drawer_moved: fraction of envs whose drawer is more than 2 cm open, held or not
+  min_base_obj_dis: mean over envs of min_base_obj_dis (meters). Includes robots still walking in.
+  arrived_base_obj_dis: mean base_obj_dis (meters) among envs already inside 0.75 m. This is the stop distance of robots that have come in; walking stops at 0.56 m and robots coast to about 0.40-0.48 m.
+  base_obj_dis: mean over envs of base_obj_dis (meters)
+  curr_dist: mean over envs of curr_dist (meters)
+  closest_dist: mean over envs of closest_dist (meters); a grasp needs the pad centre within 0.04 m of the handle grasp point
+  diag_frac_gripper_closed: fraction of envs with the gripper commanded closed
+  pelvis_height: mean pelvis height above the ground (meters); approximately 0.74 standing, lower while squatting
+metric_to_state:
+  min_base_obj_dis: {state: base_obj_dis, direction: decrease}
+  arrived_base_obj_dis: {state: base_obj_dis, direction: decrease}
+  base_obj_dis: {state: base_obj_dis, direction: decrease}
+  closest_dist: {state: curr_dist, direction: decrease}
+  curr_dist: {state: curr_dist, direction: decrease}
+  grasp_rate: {state: curr_dist, direction: decrease}
+  diag_frac_gripper_closed: {state: curr_dist, direction: decrease}
+  opened_rate: {state: drawer_open, direction: increase}
+  diag_frac_opened_ep: {state: drawer_open, direction: increase}
+  diag_held_open: {state: drawer_open, direction: increase}
+  diag_drawer_open: {state: drawer_open, direction: increase}
+  diag_frac_drawer_moved: {state: drawer_open, direction: increase}
+engagement_metrics:
+- diag_frac_gripper_closed
+- grasp_rate
+distance_metrics:
+- base_obj_dis
+- closest_dist
+- curr_dist
+- min_base_obj_dis
+- arrived_base_obj_dis
+reward_signature:
+- {name: curr_dist, type: torch.Tensor}
+- {name: closest_dist, type: torch.Tensor}
+- {name: base_obj_dis, type: torch.Tensor}
+- {name: min_base_obj_dis, type: torch.Tensor}
+- {name: ee_pos, type: torch.Tensor}
+- {name: ee_orn, type: torch.Tensor}
+- {name: base_yaw_quat, type: torch.Tensor}
+- {name: handle_pos, type: torch.Tensor}
+- {name: robot_base_pos, type: torch.Tensor}
+- {name: robot_base_vel, type: torch.Tensor}
+- {name: dof_vel, type: torch.Tensor}
+- {name: actions, type: torch.Tensor}
+- {name: last_actions, type: torch.Tensor}
+- {name: commands, type: torch.Tensor}
+- {name: gripper_force, type: torch.Tensor}
+- {name: drawer_open, type: torch.Tensor}
+- {name: max_drawer_open, type: torch.Tensor}
+- {name: drawer_vel, type: torch.Tensor}
+- {name: drawer_opened, type: torch.Tensor}
+- {name: jaw_axis_up, type: torch.Tensor}
+- {name: open_success_threshold, type: float}
+- {name: base_object_distance_threshold, type: float}
+- {name: global_step_counter, type: float}
+- {name: params, type: 'Dict[str, float]'}
+reward_signature_text: "def compute_reward_eureka(\n    curr_dist: torch.Tensor, closest_dist: torch.Tensor,\n    base_obj_dis: torch.Tensor, min_base_obj_dis: torch.Tensor,\n    ee_pos: torch.Tensor, ee_orn: torch.Tensor, base_yaw_quat: torch.Tensor,\n    handle_pos: torch.Tensor, robot_base_pos: torch.Tensor, robot_base_vel: torch.Tensor,\n    dof_vel: torch.Tensor, actions: torch.Tensor, last_actions: torch.Tensor,\n    commands: torch.Tensor, gripper_force: torch.Tensor,\n    drawer_open: torch.Tensor, max_drawer_open: torch.Tensor, drawer_vel: torch.Tensor,\n    drawer_opened: torch.Tensor, jaw_axis_up: torch.Tensor,\n    open_success_threshold: float, base_object_distance_threshold: float,\n    global_step_counter: float,\n    params: Dict[str, float],\n) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:"
+behavior_metric_regex:
+  grasp_rate: {pattern: 'grasp_rate=([0-9.]+)%', percent: true}
+  opened_rate: {pattern: 'opened_rate=([0-9.]+)%', percent: true}
+  diag_frac_opened_ep: {pattern: 'opened_ep=([0-9.]+)%', percent: true}
+  diag_held_open: {pattern: 'held_open=([0-9.]+)', percent: false}
+  diag_drawer_open: {pattern: 'drawer\[mean/max\]=([0-9.]+)/', percent: false}
+  diag_frac_drawer_moved: {pattern: 'moved=([0-9.]+)%', percent: true}
+  diag_frac_gripper_closed: {pattern: 'frac_closed=([0-9.]+)%', percent: true}
+  pelvis_height: {pattern: 'pelvis\[mean\]=([0-9.]+)', percent: false}
+  min_base_obj_dis: {pattern: 'bdist_min\[mean\]=([0-9.]+)', percent: false}
+  arrived_base_obj_dis: {pattern: 'arrived\[mean\]=([0-9.]+)', percent: false}
+  base_obj_dis: {pattern: 'bdist\[mean\]=([0-9.]+)', percent: false}
+  curr_dist: {pattern: 'curr_dist\[min/mean/max\]=[0-9.]+/([0-9.]+)/', percent: false}
+  closest_dist: {pattern: 'closest\[min/mean\]=[0-9.]+/([0-9.]+)', percent: false}
+action_layout:
+  dim: 10
+  arm_goal: [0, 6]
+  gripper_index: 6
+  gripper_open_when: value >= 0
+  gripper_mock_close_value: -0.5
+  base_cmd: {lin_vel: 7, ang_vel: 8, height: 9}
+lockable_groups:
+  mask_arm: arm joints and gripper held; arm goal deltas zeroed; pelvis height held (squat action ignored) - use for stages that only walk
+obs_summary: 'G1D1Drawer environment (variables documented in stage prompt). Episodes last 150 policy steps of 0.16 s. An episode ends early if the robot falls (tilt, torso contact, or pelvis below 0.15 m), wanders more than 3.5 m from the cabinet, or the gripper is more than 0.2 m above its target while the pelvis is within 0.56 m of the handle.'
+gate_model:
+  mock_state:
+    actions_dim: 10
+    last_actions_dim: 10
+    dof_vel_dim: 29
+    commands_dim: 4
+    engaged_jaw_force: 15.0       # G1 jaws read 14-16 N each on the handle
+    engaged_force_max_dist: 0.04  # = heldDist
+    pelvis_height: 0.74
+    commanded_height: 0.74
+    cube_pos: [2.0, 0.0, 0.70]    # handle grasp point (mocked under object_var)
+    table_height: 0.0
+    floats:
+      open_success_threshold: 0.10
+      base_object_distance_threshold: 0.56
+  object_var: handle_pos
+  object_noun: handle
+  state_defaults: {drawer_open: 0.0, drawer_vel: 0.0, jaw_axis_up: 1.0}
+  banked: {max_drawer_open: drawer_open}
+  success_flag: {var: drawer_opened, source: drawer_open, threshold: open_success_threshold, needs_hold: true}
+  grasp_owner_metrics: [opened_rate, diag_frac_opened_ep, diag_held_open, diag_drawer_open, diag_frac_drawer_moved]
+  lift_gate_metrics: []
+  initial_values:                 # 53_drawer_initials: episode start, 64 envs
+    base_obj_dis: 1.66
+    curr_dist: 1.35
+    drawer_open: 0.0
+    open_success_threshold: 0.10
+  contact_var: curr_dist
+  contact_dist: 0.025
+  base_entry_dist: 0.50
+  engage_rise: 0.3
+  success_from_threshold: [min_base_obj_dis, arrived_base_obj_dis, base_obj_dis, closest_dist, curr_dist]
+  success_from_value:
+    opened_rate: open_success_threshold
+    diag_frac_opened_ep: open_success_threshold
+    diag_held_open: open_success_threshold
+    diag_drawer_open: open_success_threshold
+    diag_frac_drawer_moved: open_success_threshold
+task_name: G1D1Drawer
+
+condition_bands:
+  curr_dist: {note: "snapshot mean includes the walk-in slice. Use closest_dist for reach conditions.", min_threshold: 0.15}
+  closest_dist: {min_threshold: 0.03}
+  min_base_obj_dis: {note: "population mean includes robots still walking in. Certify the walk stop with arrived_base_obj_dis.", min_threshold: 0.60}
+  base_obj_dis: {note: "snapshot mean includes robots still walking in. Use arrived_base_obj_dis for the walk stop.", min_threshold: 0.60}
+  arrived_base_obj_dis: {note: "near-cabinet mean (envs with base_obj_dis < 0.75 m). Walking stops at 0.56 m; stopped robots read about 0.40-0.48.", min_threshold: 0.40}
+  grasp_rate: {note: "fraction of every env, including robots still walking in.", max_threshold: 0.50}
+  opened_rate: {note: "fraction of every env, including robots still walking in.", max_threshold: 0.40}
+  diag_frac_opened_ep: {max_threshold: 0.60}
+  diag_held_open: {max_threshold: 0.20}
+  diag_frac_gripper_closed: {max_threshold: 0.9}
+scaffold_stop_gate:
+  metric: arrived_base_obj_dis
+  success_dist: 0.56
+  premature_dist: 0.75
+  entry_dist: 1.66
+  min_late_fraction: 0.15

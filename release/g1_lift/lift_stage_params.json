@@ -1,0 +1,46 @@
+{
+  "_meta": {
+    "iter": 2,
+    "stage": "lift_object",
+    "resp": 0
+  },
+  "schema": {
+    "w_maintain": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_lift_action": {
+      "value": 100.0,
+      "min": 50.0,
+      "max": 5000.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_height": {
+      "value": 400.0,
+      "min": 200.0,
+      "max": 20000.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_z_vel": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_lift_success": {
+      "value": 100.0,
+      "min": 50.0,
+      "max": 5000.0,
+      "description": "regex-extracted from params.get default"
+    }
+  },
+  "params": {
+    "w_maintain": 10.0,
+    "w_lift_action": 100.0,
+    "w_height": 400.0,
+    "w_z_vel": 10.0,
+    "w_lift_success": 100.0
+  }
+}

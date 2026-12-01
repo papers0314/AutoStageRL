@@ -1,0 +1,76 @@
+# CURI pick-and-lift. Summit-XLS base, clover torso, two Franka grippers.
+# Timing matches the other pick envs (dt 0.005, inv 4, low 8, 150 steps).
+env:
+  numEnvs: 256
+  numAgents: 1
+  envSpacing: 5.0
+  enableDebugVis: False
+  maxEpisodeLength: 150
+  controlFrequencyInv: 4
+  controlFrequencyLow: 8
+  clipObservations: 100.0
+  clipActions: 100.0
+  liftedSuccessThreshold: 0.35
+  liftedInitThreshold: 0.05
+  baseObjectDisThreshold: 1.00  # near_goal_stop; full-speed overshoot ends 0.77-0.99 m, clear of the 0.64 m chest
+  holdSteps: 25
+  liftKeepsEpisode: True      # a lifted cube must stay up until timeout or drop (no reset at the bar)
+  liftHoldSteps: 30           # lift_hold_rate: cube above the bar for this many policy steps in a row
+  liftLockArm: True           # once grasped: ease straight up to 0.40 m, then hold; arm stays locked after a drop
+  smallValueSetZero: True
+  heightRateLimit: 0.03      # m per policy step; HOMIE trained with slow height resampling
+  noWalkBelowHeight: 0.70    # zero vx/wz while squatted; HOMIE never trained both together
+  ikOriWeight: 0.5
+  armStiffness: 1000.0       # Rofunc CURI arm gains; 400/40 oscillated around the IK goal
+  armDamping: 100.0
+  ikPosClip: 0.25
+  ikGain: 0.25
+  ikNullGain: 0.05            # mid-range pull; without it the arm parks on joint limits
+  maxWanderDist: 4.0          # reset if the pelvis leaves its cell (keeps PhysX broad-phase bounded)
+  armReachRadius: 0.0        # 0 = no sphere clamp; box limits only
+  cubeEdgeBand: [0.03, 0.10] # cube spawns this far in from the table's near edge
+  armGravityComp: True        # gravity compensation as a target offset
+  armSeed: [0.276, -0.397, 0.094, -2.841, -1.917, 2.04, -0.506]  # fingers down, pad 0.86 m ahead at z 0.975
+  tableTopRange: [0.80, 1.00]   # scripted lift verified at 0.80, 0.85 and 1.00 with the cube in front of the chest
+  cubeSize: 0.05
+  cubeDensity: 1000.0
+  cubeFriction: 2.0
+  tableFriction: 0.5
+  asset:
+    assetRoot: "data/asset/curi"
+    assetFileRobot: "urdf/curi_isaacgym.urdf"
+  controller:
+    onnx: "data/wbc_policy/g1_homie_deploy_clipfixed.onnx"
+    yawScale: 0.5
+  gripper:
+    kp: 4000.0
+    kd: 100.0
+    effort: 20.0
+    closeTarget: 0.021   # per finger; the 5 cm cube is met at ~0.0245. Driving to 0 let the jaws creep into the cube and launch it.
+
+physics_engine: "physx"
+
+sim:
+  dt: 0.005
+  substeps: 1
+  up_axis: "z"
+  use_gpu_pipeline: True
+  gravity: [0.0, 0.0, -9.81]
+  physx:
+    num_threads: 4
+    solver_type: 1
+    use_gpu: True
+    num_position_iterations: 8   # 4/0/0.01 let the jaws sink 1 cm into the cube
+    num_velocity_iterations: 1
+    contact_offset: 0.005
+    rest_offset: 0.0
+    bounce_threshold_velocity: 0.5
+    max_depenetration_velocity: 1.0
+    default_buffer_size_multiplier: 10.0
+    max_gpu_contact_pairs: 16777216
+
+reward:
+  scales: {}
+
+sensor:
+  enableCamera: False

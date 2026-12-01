@@ -1,0 +1,32 @@
+{
+  "_meta": {
+    "iter": 0,
+    "stage": "approach",
+    "resp": 2
+  },
+  "schema": {
+    "temp_min_base_obj_dis": {
+      "value": 1.5,
+      "min": 1.5,
+      "max": 1.5,
+      "description": "auto-extracted from min_base_obj_dis (temp)"
+    },
+    "temp_base_obj_dis": {
+      "value": 1.5,
+      "min": 1.5,
+      "max": 1.5,
+      "description": "auto-extracted from base_obj_dis (temp)"
+    },
+    "w_approach": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "auto-extracted from approach (w)"
+    }
+  },
+  "params": {
+    "temp_min_base_obj_dis": 1.5,
+    "temp_base_obj_dis": 1.5,
+    "w_approach": 2.0
+  }
+}

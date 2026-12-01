@@ -1,0 +1,48 @@
+[
+  {
+    "name": "approach",
+    "description": "Navigate the quadruped base to within operational arm reach of the table.",
+    "mask_arm": true,
+    "progress_variables": [
+      "base_obj_dis"
+    ],
+    "advance_condition": {
+      "metric": "min_base_obj_dis",
+      "op": "<",
+      "threshold": 0.65,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "reach_and_grasp",
+    "description": "Standard processing applied.",
+    "mask_arm": false,
+    "progress_variables": [
+      "curr_dist",
+      "actions"
+    ],
+    "advance_condition": {
+      "metric": "grasp_rate",
+      "op": ">",
+      "threshold": 0.35,
+      "sustain_readings": 3
+    }
+  },
+  {
+    "name": "lift",
+    "description": "Elevate the object to the success threshold while maintaining a secure grip.",
+    "mask_arm": false,
+    "progress_variables": [
+      "curr_height",
+      "highest_object",
+      "actions",
+      "curr_dist"
+    ],
+    "advance_condition": {
+      "metric": "lifted_rate",
+      "op": ">",
+      "threshold": 0.1,
+      "sustain_readings": 3
+    }
+  }
+]

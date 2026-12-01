@@ -1,0 +1,154 @@
+# CURI bottle carry. = curi_pickmulti.yaml plus the carry block.
+# Tops fixed at 0.85 m. stop_pick and near_goal_stop are stripped by embodiments/curi_carry.
+# The gripper block is the lift task's: closeTarget 0.021, kp 4000. Do not lower
+# max_depenetration_velocity.
+env:
+  carry:
+    tableTop: 0.85
+    tableSize: [0.60, 1.00]
+    bottleRadius: 0.03
+    bottleHeight: 0.18
+    bottleFriction: 2.0
+    startXY: [0.0, 0.0]
+    goalXY: [0.0, -1.20]        # beside the start table, 0.20 m gap on the right
+    heldDist: 0.11              # a 5 cm pinch still reads 0.10 m with the fingers loaded
+    fingerFriction: 8.0         # at 4 the box crept out along the pads, 26 of 52 holds left after 200 steps; at 8, 43 of 50
+    heldMinForce: 1.0
+    clearDist: 0.08
+    uprightMin: 0.94
+    tipResetUp: 0.5             # reset when the bottle axis drops below this; a tipped bottle is not a grasp
+    placeZTol: 0.04
+    placeSpeed: 0.15
+    arrivedGateDist: 1.15      # inside this counts as arrived; a full-speed stop lands at 0.77-0.99
+    carriedGoalDist: 0.30
+    # Base drive once the bottle is held (envs/curi_carry._auto_carry_commands). The policy keeps
+    # the arm and gripper. H2Q_AUTO_CARRY=1 also enables it. Distances are retuned from the
+    # scripted trace; these are the B1 knobs the phase machine reads.
+    autoCarry:
+      enabled: false
+      holdSteps: 10
+      lostSteps: 5
+      turnWz: 0.6
+      backVx: -0.25
+      backSteps: 10
+      walkVx: 0.4
+      holdWz: 0.45
+      holdVx: 0.25
+      yawTol: 0.12
+      rowY: -1.15               # base y where the -y walk ends; the turn back drifts further -y
+      alignX: 0.0
+      alignTol: 0.06
+      alignMaxSteps: 40
+      reachY: 0.40             # arm y correction at the stance; the base cannot sidestep
+      placeStandBack: 0.18     # phase 4 stops the bottle this far short of the goal centre; the arm extends it
+      # Off. On, the grasp policy lost the bottle as soon as the drive started
+      # (held_ep 54%, carried_ep 0.1%, stance 1%). H2Q_CARRY_ARM_HOLD=1 turns it on.
+      armHold: false
+      armHoldLift: 0.0
+      episodeLength: 300
+    armTuckX: 0.45              # reset hand goal; the seed pose is 0.86 m out and walks through the bottle
+    armTuckZ: 1.10              # base-frame height; bottle top is at 1.03 m world, base z is ~0.05
+    # While approaching, a goal or a pad that is near the bottle but more than
+    # 2.5 cm off sideways is held 0.20 m above the bottle centre. The pad check
+    # is what stops a lined-up goal from dropping the hand through the bottle.
+    # H2Q_CAP_GUARD=0 turns it off.
+    capGuard: true
+    capGuardR: 0.15
+    capGuardXY: 0.025
+    capGuardZ: 0.20
+    # Base drive until the hold (envs/curi_carry._auto_approach_commands). The
+    # learned and scripted walk-ins left half the bases 1.38 m out, past arm reach. Facing
+    # the bottle and stopping 0.85 m short of it, a scripted pinch acquires 50 of 64.
+    # H2Q_AUTO_APPROACH=0 turns it off.
+    autoApproach:
+      enabled: true
+      standX: 0.85
+      offY: 0.0
+      maxVx: 0.4
+      maxWz: 0.6
+      minWz: 0.35               # 0.15 rad/s commanded turned 0.01
+    bottleYaw: 0.15
+  numEnvs: 256
+  numAgents: 1
+  envSpacing: 5.0
+  enableDebugVis: False
+  maxEpisodeLength: 300
+  controlFrequencyInv: 4
+  controlFrequencyLow: 8
+  clipObservations: 100.0
+  clipActions: 100.0
+  # Grasp resumes an approach checkpoint whose arm was locked. That scaler clips the
+  # arm inputs at 5 std, and the gripper mean walks past the env clip (closed
+  # on 95% of envs, hand never inside 0.8 m). Bound the mean, and on the first resume
+  # floor the arm scaler and cap the arm and gripper std. A blank H2Q_RESUME_* disables
+  # the floors; leave those unset so these apply. Tanh alone on an unbounded
+  # checkpoint stays shut, so approach must be trained with this bound from iteration 0.
+  resumeStdMax: "0:0.3,1:0.3,2:0.3,6:0.3"
+  resumeObsStdMin: "6-18:0.1,31-37:0.2,38-44:0.05,45-46:0.1,48-54:0.5"
+  policyBoundDims: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+  liftedSuccessThreshold: 0.35
+  liftedInitThreshold: 0.05
+  baseObjectDisThreshold: 1.00  # phase 0 still stops inside this while the bottle is not held
+  holdSteps: 25
+  smallValueSetZero: True
+  heightRateLimit: 0.03
+  noWalkBelowHeight: 0.70
+  ikOriWeight: 0.5
+  armStiffness: 1000.0
+  armDamping: 100.0
+  ikPosClip: 0.25
+  ikGain: 0.25
+  ikNullGain: 0.3             # at 0.05, 8-13 of 64 arms folded on the reach and 44 of 64 pinched; at 0.3, 62
+  maxWanderDist: 4.0
+  armReachRadius: 0.0
+  cubeEdgeBand: [0.03, 0.10]
+  armGravityComp: True
+  armSeed: [0.276, -0.397, 0.094, -2.841, -1.917, 2.04, -0.506]  # fingers down, pad 0.86 m ahead at z 0.975
+  lockEeOrientation: true     # rotation actions [3:6] ignored; fingers stay down on the upright bottle
+  armGoalTableClearance: 0.03
+  tableTopRange: [0.85, 0.85]
+  cubeSize: 0.05              # __init__ replaces this with the bottle height
+  cubeDensity: 1000.0
+  cubeFriction: 2.0
+  tableFriction: 0.5
+  asset:
+    assetRoot: "data/asset/curi"
+    assetFileRobot: "urdf/curi_isaacgym.urdf"
+  controller:
+    onnx: "data/wbc_policy/g1_homie_deploy_clipfixed.onnx"
+    yawScale: 0.5
+  gripper:
+    kp: 4000.0
+    kd: 100.0
+    effort: 20.0
+    closeTarget: 0.021   # per finger; the 5 cm bottle box is met the same way as the 5 cm cube
+
+physics_engine: "physx"
+
+sim:
+  dt: 0.005
+  substeps: 1
+  up_axis: "z"
+  use_gpu_pipeline: True
+  gravity: [0.0, 0.0, -9.81]
+  physx:
+    num_threads: 4
+    solver_type: 1
+    use_gpu: True
+    num_position_iterations: 8
+    num_velocity_iterations: 1
+    # At 0.005 the pinch rattled during the drive
+    # (finger contact above 200 N on a third of held steps) until PhysX threw the bottle out;
+    # 66-70 carried. At 0.001, 109-119 carried and the grasp was unchanged.
+    contact_offset: 0.001
+    rest_offset: 0.0
+    bounce_threshold_velocity: 0.5
+    max_depenetration_velocity: 1.0
+    default_buffer_size_multiplier: 10.0
+    max_gpu_contact_pairs: 16777216
+
+reward:
+  scales: {}
+
+sensor:
+  enableCamera: False

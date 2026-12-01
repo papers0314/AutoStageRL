@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<robot name="carry_tables">
+  <!-- Two fixed tops. Root is the start-table centre. Goal centre is -1.20 m in y,
+       beside the start table (0.20 m gap). Each top is 0.60 x 1.00 x 0.04 m. -->
+  <link name="start_table">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="20"/>
+      <inertia ixx="1.67" ixy="0" ixz="0" iyy="0.60" iyz="0" izz="2.27"/>
+    </inertial>
+    <visual>
+      <geometry><box size="0.60 1.00 0.04"/></geometry>
+      <material name="table"><color rgba="0.55 0.42 0.28 1"/></material>
+    </visual>
+    <collision>
+      <geometry><box size="0.60 1.00 0.04"/></geometry>
+    </collision>
+  </link>
+  <link name="goal_table">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="20"/>
+      <inertia ixx="1.67" ixy="0" ixz="0" iyy="0.60" iyz="0" izz="2.27"/>
+    </inertial>
+    <visual>
+      <geometry><box size="0.60 1.00 0.04"/></geometry>
+      <material name="goal_table"><color rgba="0.55 0.42 0.28 1"/></material>
+    </visual>
+    <collision>
+      <geometry><box size="0.60 1.00 0.04"/></geometry>
+    </collision>
+  </link>
+  <joint name="goal_fixed" type="fixed">
+    <parent link="start_table"/>
+    <child link="goal_table"/>
+    <origin xyz="0 -1.20 0" rpy="0 0 0"/>
+  </joint>
+</robot>

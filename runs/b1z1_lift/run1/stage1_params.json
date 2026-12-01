@@ -1,0 +1,32 @@
+{
+  "_meta": {
+    "iter": 1,
+    "stage": "reach_and_grasp",
+    "resp": 1
+  },
+  "schema": {
+    "w_grasp": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "auto-extracted from grasp (w)"
+    },
+    "temp_curr_dist_2": {
+      "value": 5.0,
+      "min": 5.0,
+      "max": 5.0,
+      "description": "auto-extracted from curr_dist (temp)"
+    },
+    "temp_curr_dist": {
+      "value": 5.0,
+      "min": 5.0,
+      "max": 5.0,
+      "description": "auto-extracted from curr_dist (temp)"
+    }
+  },
+  "params": {
+    "w_grasp": 5.0,
+    "temp_curr_dist_2": 5.0,
+    "temp_curr_dist": 5.0
+  }
+}

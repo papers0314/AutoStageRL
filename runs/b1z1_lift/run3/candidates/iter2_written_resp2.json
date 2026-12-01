@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "iter": 2,
+    "stage": "grasp_and_lift",
+    "resp": 2
+  },
+  "schema": {
+    "w_success": {
+      "value": 50.0,
+      "min": 25.0,
+      "max": 2500.0,
+      "description": "auto-extracted from success (w)"
+    },
+    "w_highest": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "auto-extracted from highest (w)"
+    },
+    "w_height": {
+      "value": 20.0,
+      "min": 10.0,
+      "max": 1000.0,
+      "description": "auto-extracted from height (w)"
+    },
+    "w_gripper": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "auto-extracted from gripper (w)"
+    }
+  },
+  "params": {
+    "w_success": 50.0,
+    "w_highest": 10.0,
+    "w_height": 20.0,
+    "w_gripper": 2.0
+  }
+}

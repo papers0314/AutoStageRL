@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "iter": 0,
+    "stage": "approach",
+    "resp": 1
+  },
+  "schema": {
+    "temp_dist_error": {
+      "value": 2.0,
+      "min": 2.0,
+      "max": 2.0,
+      "description": "auto-extracted from dist_error (temp)"
+    }
+  },
+  "params": {
+    "temp_dist_error": 2.0
+  }
+}

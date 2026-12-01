@@ -1,0 +1,60 @@
+{
+  "_meta": {
+    "iter": 1,
+    "stage": "reach_and_grasp",
+    "resp": 2
+  },
+  "schema": {
+    "temp_curr_dist_3": {
+      "value": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "description": "auto-extracted from curr_dist (temp)"
+    },
+    "w_curr_dist": {
+      "value": 0.9,
+      "min": 0.45,
+      "max": 45.0,
+      "description": "auto-extracted from curr_dist (w)"
+    },
+    "w_grasp": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "auto-extracted from grasp (w)"
+    },
+    "temp_curr_dist_2": {
+      "value": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "description": "auto-extracted from curr_dist (temp)"
+    },
+    "w_reach_sharp": {
+      "value": 3.0,
+      "min": 1.5,
+      "max": 150.0,
+      "description": "auto-extracted from reach_sharp (w)"
+    },
+    "temp_curr_dist": {
+      "value": 2.0,
+      "min": 2.0,
+      "max": 2.0,
+      "description": "auto-extracted from curr_dist (temp)"
+    },
+    "w_reach_broad": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "auto-extracted from reach_broad (w)"
+    }
+  },
+  "params": {
+    "temp_curr_dist_3": 10.0,
+    "w_curr_dist": 0.9,
+    "w_grasp": 2.0,
+    "temp_curr_dist_2": 10.0,
+    "w_reach_sharp": 3.0,
+    "temp_curr_dist": 2.0,
+    "w_reach_broad": 2.0
+  }
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "name": "approach",
+    "description": "Drive the mobile base forward and steer to face the object, stopping within reach (under 1.00 m).",
+    "mask_arm": true,
+    "progress_variables": [
+      "base_obj_dis",
+      "commands",
+      "min_base_obj_dis"
+    ],
+    "advance_condition": {
+      "metric": "min_base_obj_dis",
+      "op": "<",
+      "threshold": 1.05,
+      "sustain_readings": 3
+    }
+  },
+  {
+    "name": "grasp",
+    "description": "Reach the arm down to the object while keeping the fingers pointing straight down, position the pads around the object, and close the gripper.",
+    "mask_arm": false,
+    "progress_variables": [
+      "actions",
+      "closest_dist",
+      "curr_dist",
+      "ee_palm_dot_down",
+      "finger_force"
+    ],
+    "advance_condition": {
+      "metric": "grasp_rate",
+      "op": ">",
+      "threshold": 0.3,
+      "sustain_readings": 3
+    }
+  },
+  {
+    "name": "lift",
+    "description": "Lift the object to at least 0.35 m above the table while maintaining a secure grasp.",
+    "mask_arm": false,
+    "progress_variables": [
+      "actions",
+      "cube_z_vel",
+      "curr_dist",
+      "curr_height",
+      "finger_force",
+      "lifted_now",
+      "lifted_object"
+    ],
+    "advance_condition": {
+      "metric": "lifted_rate",
+      "op": ">",
+      "threshold": 0.2,
+      "sustain_readings": 5
+    }
+  }
+]

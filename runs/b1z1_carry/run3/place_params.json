@@ -1,0 +1,68 @@
+{
+  "_meta": {
+    "step": 30000,
+    "stage": "place_bottle",
+    "iteration": 3,
+    "reasoning": "The robot successfully places the bottle upright but knocks it over during the retreat phase because the gripper isn't open wide enough. I am doubling w_open_action to encourage fully opening the gripper to clear the bottle before pulling back, and doubling w_bottle_up to strongly penalize knocking the bottle over after placement."
+  },
+  "schema": {
+    "w_lower_state": {
+      "value": 100.0,
+      "min": 50.0,
+      "max": 5000.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_lower_action": {
+      "value": 20.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_lower_pen": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_open_action": {
+      "value": 40.0,
+      "min": 10.0,
+      "max": 1000.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_on_goal": {
+      "value": 15.0,
+      "min": 7.5,
+      "max": 750.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_placed": {
+      "value": 100.0,
+      "min": 50.0,
+      "max": 5000.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_retreat": {
+      "value": 25.0,
+      "min": 25.0,
+      "max": 2500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_bottle_up": {
+      "value": 40.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "regex-extracted from params.get default"
+    }
+  },
+  "params": {
+    "w_lower_state": 100.0,
+    "w_lower_action": 20.0,
+    "w_lower_pen": 10.0,
+    "w_open_action": 40.0,
+    "w_on_goal": 15.0,
+    "w_placed": 100.0,
+    "w_retreat": 25.0,
+    "w_bottle_up": 40.0
+  }
+}

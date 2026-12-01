@@ -1,0 +1,100 @@
+# CURI drawer pull (paper task 2). = curi_pickmulti.yaml plus the drawer block.
+# Train with stop_pick on, as g1d1_drawer: a closed gripper zeroes drive and turn. near_goal_stop
+# caps drive toward the handle at 0.24 m/s inside 1.00 m, and switches that drive off
+# inside 0.87 m. Sideways drive is off there too. The pull is the arm.
+# kp 4000 and max_depenetration_velocity 1.0 match the lift. closeTarget is 0.010:
+# 0.021 and 0.014 do not touch this bar. Do not drive the target to 0 (: at 0.005
+# and 0.0 both jaws read force but the pull opens 0/8).
+env:
+  drawer:
+    handleHeight: 0.70
+    handleXY: [-0.344, 0.0]
+    cabinetYaw: 3.14159265
+    cabinetFriction: null
+    drawerDamping: 10.0
+    drawerFriction: 0.0
+    graspPointLocal: [0.32, 0.0, 0.009]  # pad centre sits on the bar (scripted curr_dist ~ 0)
+    heldDist: 0.04
+    heldMinForce: 1.0
+    openSuccessThreshold: 0.10
+    wristRollDeg: 90.0          # about hand +Z, on a fingers-forward goal, so the jaws close vertically
+    arrivedGateDist: 1.20       # just outside the 1.00 m cap; only a robot facing the handle counts
+  # The env clips actions to [-1, 1]. An unbounded mean walks past the clip, where rewards
+  # no longer see it (: gripper -2.2 so the jaws reached the bar closed and the
+  # pull opened 0/8; ignored a3 -9.8, arm a0 +9.2 and drive a7 -1.9 when the policy collapsed).
+  # Needs H2Q_POLICY_BOUND_DIMS unset: a blank value disables it.
+  policyBoundDims: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+  numEnvs: 256
+  numAgents: 1
+  envSpacing: 5.0
+  enableDebugVis: False
+  maxEpisodeLength: 150
+  controlFrequencyInv: 4
+  controlFrequencyLow: 8
+  clipObservations: 100.0
+  clipActions: 100.0
+  liftedSuccessThreshold: 0.35
+  liftedInitThreshold: 0.05
+  baseObjectDisThreshold: 1.00  # drive toward the handle is capped inside this; chest overhang is 0.64 m
+  creepInner: 0.87              # inside this, drive toward the handle is switched off
+  creepMaxDrive: 0.4            # |actions[:, 7]| cap between 1.00 m and creepInner (0.24 m/s)
+  holdSteps: 25
+  smallValueSetZero: True
+  heightRateLimit: 0.03
+  noWalkBelowHeight: 0.70
+  ikOriWeight: 0.5
+  armStiffness: 1000.0
+  armDamping: 100.0
+  ikPosClip: 0.25
+  ikGain: 0.25
+  ikNullGain: 0.05
+  lockEeOrientation: true       # actions [3:6] ignored after the vertical-jaw roll
+  maxWanderDist: 4.0
+  armReachRadius: 0.0
+  cubeEdgeBand: [0.03, 0.10]
+  armGravityComp: True
+  armSeed: [0.276, -0.397, 0.094, -2.841, -1.917, 2.04, -0.506]
+  tableTopRange: [0.80, 1.00]
+  cubeSize: 0.05
+  cubeDensity: 1000.0
+  cubeFriction: 2.0
+  tableFriction: 0.5
+  asset:
+    assetRoot: "data/asset/curi"
+    assetFileRobot: "urdf/curi_isaacgym.urdf"
+  controller:
+    onnx: "data/wbc_policy/g1_homie_deploy_clipfixed.onnx"
+    yawScale: 0.5
+  gripper:
+    kp: 4000.0
+    kd: 100.0
+    effort: 20.0
+    closeTarget: 0.010   # per finger. The lift cube uses 0.021; this bar is not touched at 0.014 or 0.021.
+                         # Fingers meet the bar near q 0.012. A target of 0.010 loads each jaw at about 8 N.
+
+physics_engine: "physx"
+
+sim:
+  dt: 0.005
+  substeps: 1
+  up_axis: "z"
+  use_gpu_pipeline: True
+  gravity: [0.0, 0.0, -9.81]
+  physx:
+    num_threads: 4
+    solver_type: 1
+    use_gpu: True
+    num_position_iterations: 8
+    num_velocity_iterations: 1
+    contact_offset: 0.005
+    rest_offset: 0.0
+    bounce_threshold_velocity: 0.5
+    max_depenetration_velocity: 1.0
+    default_buffer_size_multiplier: 10.0
+    max_gpu_contact_pairs: 16777216
+
+reward:
+  scales: {}
+
+sensor:
+  enableCamera: False

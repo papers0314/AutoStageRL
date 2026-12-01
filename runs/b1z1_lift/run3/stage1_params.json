@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "iter": 1,
+    "stage": "reach",
+    "resp": 3
+  },
+  "schema": {
+    "w_dist_penalty": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "auto-extracted from dist_penalty (w)"
+    },
+    "w_closest": {
+      "value": 3.0,
+      "min": 1.5,
+      "max": 150.0,
+      "description": "auto-extracted from closest (w)"
+    },
+    "w_reach_2": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "auto-extracted from reach (w)"
+    },
+    "w_reach": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "auto-extracted from reach (w)"
+    }
+  },
+  "params": {
+    "w_dist_penalty": 5.0,
+    "w_closest": 3.0,
+    "w_reach_2": 10.0,
+    "w_reach": 2.0
+  }
+}

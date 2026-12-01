@@ -1,0 +1,40 @@
+{
+  "_meta": {
+    "step": 27000,
+    "stage": "open_drawer",
+    "iteration": 2,
+    "reasoning": "The robot successfully pulls the drawer open but fails to maintain its grasp on the handle in the later frames, dropping its arms once the drawer is moving. I am increasing w_grasp_dist and w_force to strongly encourage the policy to maintain a firm grip on the handle throughout the entire opening motion."
+  },
+  "schema": {
+    "w_grasp_dist": {
+      "value": 4.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_force": {
+      "value": 2.0,
+      "min": 0.5,
+      "max": 50.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_drawer_open": {
+      "value": 15.0,
+      "min": 7.5,
+      "max": 750.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_drawer_opened": {
+      "value": 50.0,
+      "min": 25.0,
+      "max": 2500.0,
+      "description": "regex-extracted from params.get default"
+    }
+  },
+  "params": {
+    "w_grasp_dist": 4.0,
+    "w_force": 2.0,
+    "w_drawer_open": 15.0,
+    "w_drawer_opened": 50.0
+  }
+}

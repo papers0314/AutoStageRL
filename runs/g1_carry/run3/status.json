@@ -1,0 +1,33 @@
+{
+  "training_seed": "102",
+  "stages": [
+    {
+      "name": "approach_bottle",
+      "met": true,
+      "checkpoint_step": 3125
+    },
+    {
+      "name": "grasp_bottle",
+      "met": true,
+      "checkpoint_step": 14125
+    },
+    {
+      "name": "carry_bottle",
+      "met": true,
+      "checkpoint_step": 50125
+    },
+    {
+      "name": "place_bottle",
+      "met": true,
+      "checkpoint_step": 116875
+    }
+  ],
+  "policy": "policy.pt",
+  "carry_policy": "carry_policy.pt",
+  "layer_param_files": [
+    "layer2_params_iter3.json"
+  ],
+  "env": {
+    "H2Q_PLACE_OPEN_STEPS": "2"
+  }
+}

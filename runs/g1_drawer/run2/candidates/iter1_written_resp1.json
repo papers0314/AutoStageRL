@@ -1,0 +1,53 @@
+{
+  "_meta": {
+    "iter": 1,
+    "stage": "reach_and_grasp",
+    "resp": 1
+  },
+  "schema": {
+    "w_dist": {
+      "value": 15.0,
+      "min": 7.5,
+      "max": 750.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_dist_close": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_aim": {
+      "value": 15.0,
+      "min": 7.5,
+      "max": 750.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_align": {
+      "value": 4.0,
+      "min": 2.0,
+      "max": 200.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_close": {
+      "value": 15.0,
+      "min": 7.5,
+      "max": 750.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_force": {
+      "value": 15.0,
+      "min": 7.5,
+      "max": 750.0,
+      "description": "regex-extracted from params.get default"
+    }
+  },
+  "params": {
+    "w_dist": 15.0,
+    "w_dist_close": 5.0,
+    "w_aim": 15.0,
+    "w_align": 4.0,
+    "w_close": 15.0,
+    "w_force": 15.0
+  }
+}

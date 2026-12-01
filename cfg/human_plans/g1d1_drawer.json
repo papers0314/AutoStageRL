@@ -1,0 +1,47 @@
+[
+  {
+    "name": "approach",
+    "description": "Walk the humanoid toward the cabinet with the arm held still. Stop about 0.5 m from the cabinet, within arm's reach of the top drawer handle.",
+    "mask_arm": true,
+    "progress_variables": [
+      "base_obj_dis"
+    ],
+    "advance_condition": {
+      "metric": "arrived_base_obj_dis",
+      "op": "<",
+      "threshold": 0.5,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "grasp_handle",
+    "description": "With the body near the cabinet, reach the hand to the drawer handle and close the gripper on it.",
+    "mask_arm": false,
+    "progress_variables": [
+      "curr_dist",
+      "actions",
+      "gripper_force"
+    ],
+    "advance_condition": {
+      "metric": "grasp_rate",
+      "op": ">",
+      "threshold": 0.3,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "open_drawer",
+    "description": "Pull the drawer open.",
+    "mask_arm": false,
+    "progress_variables": [
+      "drawer_open",
+      "curr_dist"
+    ],
+    "advance_condition": {
+      "metric": "opened_rate",
+      "op": ">",
+      "threshold": 0.3,
+      "sustain_readings": 5
+    }
+  }
+]

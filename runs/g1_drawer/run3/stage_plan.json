@@ -1,0 +1,51 @@
+[
+  {
+    "name": "approach",
+    "description": "The robot must walk forward towards the cabinet until it arrives at the appropriate standing distance. The arm is locked to focus entirely on learning locomotion.",
+    "mask_arm": true,
+    "progress_variables": [
+      "base_obj_dis"
+    ],
+    "advance_condition": {
+      "metric": "arrived_base_obj_dis",
+      "op": "<",
+      "threshold": 0.45,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "reach_and_grasp",
+    "description": "The robot must reach its gripper to the handle and close the jaws to establish a firm grasp, measured by the grasp rate.",
+    "mask_arm": false,
+    "progress_variables": [
+      "actions",
+      "curr_dist",
+      "gripper_force"
+    ],
+    "advance_condition": {
+      "metric": "grasp_rate",
+      "op": ">",
+      "threshold": 0.4,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "open_drawer",
+    "description": "The robot must pull the top drawer open to the required success threshold while strictly maintaining its grasp on the handle.",
+    "mask_arm": false,
+    "progress_variables": [
+      "actions",
+      "curr_dist",
+      "drawer_open",
+      "drawer_opened",
+      "drawer_vel",
+      "gripper_force"
+    ],
+    "advance_condition": {
+      "metric": "opened_rate",
+      "op": ">",
+      "threshold": 0.3,
+      "sustain_readings": 5
+    }
+  }
+]

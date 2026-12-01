@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "iter": 0,
+    "stage": "approach",
+    "resp": 3
+  },
+  "schema": {
+    "temp_base_obj_dis": {
+      "value": 2.0,
+      "min": 2.0,
+      "max": 2.0,
+      "description": "auto-extracted from base_obj_dis (temp)"
+    }
+  },
+  "params": {
+    "temp_base_obj_dis": 2.0
+  }
+}

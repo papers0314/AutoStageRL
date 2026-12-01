@@ -1,0 +1,124 @@
+# G1 + Dex1-1 bottle carry (paper task 3). = g1d1_pickmulti.yaml plus the carry block.
+# Tops are 0.75 m, so the bottle centre (0.84 m) is at standing hand height and G1 never
+# squats: the auto squat is off and the arm is free from the first step.
+# stop_pick and near_goal_stop are stripped by embodiments/g1d1_carry.
+env:
+  carry:
+    tableTop: 0.75
+    tableSize: [0.60, 1.00]
+    bottleRadius: 0.03          # 6 cm across
+    bottleHeight: 0.18
+    bottleFriction: 2.0
+    startXY: [0.0, 0.0]
+    goalXY: [0.0, -1.20]        # beside the start table, 0.20 m gap on the right
+    heldDist: 0.08
+    heldMinForce: 1.0
+    clearDist: 0.08             # gripper must be this far from the bottle centre when released
+    uprightMin: 0.94            # world-z of the bottle axis
+    tipResetUp: 0.5             # reset when the bottle axis drops below this (tipped over); tipped bottles are not held
+    jawMinPos: 0.001            # finger closing stop: jaw gap 0.0465 + 2q m, so 4.85 cm vs the 5 cm bottle box
+    placeZTol: 0.04
+    placeSpeed: 0.15
+    arrivedGateDist: 0.55
+    carriedGoalDist: 0.30       # held bottle within this of the goal-table centre counts as carried (diag_frac_carried_ep)
+    armTuckX: 0.22              # reset hand goal at most this far ahead of the pelvis (default pose is 0.36, which walks the hand into the bottle)
+    # Base drive once the bottle is held (envs/g1d1_carry._auto_carry_commands); the policy keeps
+    # arm and gripper. H2Q_AUTO_CARRY=1 also enables it.
+    autoCarry:
+      enabled: false
+      holdSteps: 10             # consecutive held steps before the base starts
+      lostSteps: 5              # hold lost this long en route: base back to the policy
+      turnWz: 0.6               # full turn command; 0.42 left most robots mid-route at step 150
+      walkVx: 0.36
+      creepVx: 0.24             # > HOMIE 0.15 deadzone
+      yawGain: 1.8
+      yawTol: 0.08
+      rowY: -0.75               # pelvis y (from the start-table centre) where the walk ends; the turn back overshoots ~0.15
+      stanceX: -0.33            # pelvis x where the step-in stops; table edge is -0.30, knees fit under
+      episodeLength: 200        # arrival is at step ~90-140, so 150 leaves almost no time to place (H2Q_EP_LEN wins)
+  numEnvs: 256
+  numAgents: 1
+  envSpacing: 5.0
+  enableDebugVis: False
+  maxEpisodeLength: 150
+  controlFrequencyInv: 4
+  controlFrequencyLow: 8
+  clipObservations: 100.0
+  clipActions: 100.0
+  liftedSuccessThreshold: 0.35
+  liftedInitThreshold: 0.05
+  baseObjectDisThreshold: 0.34   # closer standing stop before squat
+  holdSteps: 25
+  smallValueSetZero: True
+  heightRateLimit: 0.04      # slightly faster squat within 150-step episode
+  noWalkBelowHeight: 0.70    # HOMIE will not walk at squat height; the creep below does the last steps
+  ikOriWeight: 0.1   # position over orientation
+  armStiffness: 400.0        # b1z1 arm gains; HOMIE's soft upper-body gains could not track IK
+  armDamping: 40.0
+  ikPosClip: 0.25
+  armLeadMax: 0.15   # rad; bounds arm windup when the gripper is blocked
+  lockEeOrientation: true  # rotation actions [3:6] ignored; gripper keeps its start-of-episode orientation
+  heightActionMode: auto    # with autoSquatDist 0 the pelvis stays at 0.74 m and a9 is unused
+  autoSquatDist: 0.0         # never squat: standing, the jaw reaches the bottle centre from <= 0.40 m
+  autoSquatSlope: 1.0
+  autoSquatIntercept: -0.02  # pelvis 0.68 m, which is where the hand already meets that height
+  autoSquatResidual: 0.0   # squat depth fully automatic
+  autoLiftHoldSteps: 5
+  autoSquatContactN: 150.0   # torso/pelvis hits only; knees under thin table allowed
+  autoSquatReadyTol: 0.04    # squat-then-reach unlock
+  autoReachArmHeight: 0.64   # do not free the arm while the body is still dropping
+  autoMicroStepDist: 0.05    # creep while hand still this far from cube
+  autoMicroStepStop: 0.34    # creep in from the squat until the hand can reach the bottle centre
+  autoMicroStepVx: 0.25      # > HOMIE 0.15 deadzone; soft enough to spare cube
+  autoMicroStepWz: 0.40      # > HOMIE 0.35 yaw deadzone
+  autoAlignYaw: 1.57         # no heading gate (tight gate blocked right-arm approach)
+  autoReachAfterSquat: false # no squat, so the arm must not wait for one
+  armGoalTableClearance: 0.03   # pad-centre goal floor above the tabletop
+  maxWanderDist: 4.0          # reset if the pelvis leaves its cell (keeps PhysX broad-phase bounded)
+  armReachRadius: 0.0        # 0 = no sphere clamp; box limits only
+  cubeEdgeBand: [0.03, 0.05] # nearer edge; deeper placements are often unreachable
+  armGravityComp: True        # gravity compensation as a target offset
+  armSeed: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]   # hanging start; a forward start destabilises the lower-body controller
+  tableTopRange: [0.75, 0.75]   # carry: both G1 tables fixed at 0.75 m (= carry.tableTop)
+  tableThickness: 0.04         # thin top so knees fit under
+  cubeSize: 0.05
+  cubeDensity: 100.0
+  cubeFriction: 4.0
+  tableFriction: 0.3
+  asset:
+    assetRoot: "data/asset/g1_dex1"
+    assetFileRobot: g1_dex1_locked_obb.urdf
+  controller:
+    onnx: "data/wbc_policy/g1_homie_deploy_clipfixed.onnx"
+    yawScale: 0.5
+  gripper:
+    force: 15.0
+    kc: 2000.0
+    kdc: 50.0
+
+physics_engine: "physx"
+
+sim:
+  dt: 0.005
+  substeps: 1
+  up_axis: "z"
+  use_gpu_pipeline: True
+  gravity: [0.0, 0.0, -9.81]
+  physx:
+    num_threads: 4
+    solver_type: 1
+    use_gpu: True
+    num_position_iterations: 8
+    num_velocity_iterations: 1
+    contact_offset: 0.01
+    rest_offset: 0.0
+    bounce_threshold_velocity: 0.5
+    max_depenetration_velocity: 1.0
+    default_buffer_size_multiplier: 10.0
+    max_gpu_contact_pairs: 16777216   # sized for full_num_envs; 1M overflowed at table
+
+reward:
+  scales: {}
+
+sensor:
+  enableCamera: False

@@ -1,0 +1,67 @@
+{
+  "_meta": {
+    "iter": 2,
+    "stage": "lift",
+    "resp": 2
+  },
+  "schema": {
+    "w_action_smooth": {
+      "value": 0.05,
+      "min": 0.025,
+      "max": 0.1,
+      "description": "auto-extracted from action_smooth (w)"
+    },
+    "w_drop_pen": {
+      "value": 20.0,
+      "min": 10.0,
+      "max": 40.0,
+      "description": "auto-extracted from drop_pen (w)"
+    },
+    "w_success": {
+      "value": 20.0,
+      "min": 10.0,
+      "max": 40.0,
+      "description": "auto-extracted from success (w)"
+    },
+    "w_sustain": {
+      "value": 20.0,
+      "min": 10.0,
+      "max": 40.0,
+      "description": "auto-extracted from sustain (w)"
+    },
+    "w_interm": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 4.0,
+      "description": "auto-extracted from interm (w)"
+    },
+    "w_z_vel": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 4.0,
+      "description": "auto-extracted from z_vel (w)"
+    },
+    "w_height": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 10.0,
+      "description": "auto-extracted from height (w)"
+    },
+    "w_lifted_success_threshold": {
+      "value": 0.4,
+      "min": 0.2,
+      "max": 0.8,
+      "description": "auto-extracted from lifted_success_threshold (w)"
+    }
+  },
+  "params": {
+    "w_action_smooth": 0.05,
+    "w_drop_pen": 20.0,
+    "w_success": 20.0,
+    "w_sustain": 20.0,
+    "w_interm": 2.0,
+    "w_z_vel": 2.0,
+    "w_height": 5.0,
+    "w_lifted_success_threshold": 0.4
+  }
+}

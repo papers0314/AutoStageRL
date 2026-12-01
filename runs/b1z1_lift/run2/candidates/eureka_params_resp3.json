@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "iter": 2,
+    "stage": "lift",
+    "resp": 3
+  },
+  "schema": {
+    "w_highest": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "auto-extracted from highest (w)"
+    },
+    "w_lift": {
+      "value": 20.0,
+      "min": 10.0,
+      "max": 1000.0,
+      "description": "auto-extracted from lift (w)"
+    },
+    "w_maintain_grasp": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "auto-extracted from maintain_grasp (w)"
+    },
+    "temp_curr_dist": {
+      "value": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "description": "auto-extracted from curr_dist (temp)"
+    }
+  },
+  "params": {
+    "w_highest": 10.0,
+    "w_lift": 20.0,
+    "w_maintain_grasp": 2.0,
+    "temp_curr_dist": 10.0
+  }
+}

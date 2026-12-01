@@ -1,0 +1,12 @@
+The output of the reward function should consist of two items:
+    (1) the total reward,
+    (2) a dictionary of each individual reward component.
+The code output should be formatted as a python code string: "```python ... ```".
+
+Requirements for the reward function code:
+    (1) Make sure the type of each input variable is correctly specified; a float input variable should not be specified as torch.Tensor
+    (2) Most importantly, the reward code's input variables must contain only attributes of the provided environment class definition (namely, variables that have prefix self.). Under no circumstance can you introduce new input variables.
+    (3) The function signature MUST match the provided template EXACTLY:
+        same arg count, same names, same order, same types. Do not omit
+        unused arguments — keep them in the signature and ignore them in
+        the body. Mismatched signatures crash at runtime.

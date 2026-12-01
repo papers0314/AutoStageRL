@@ -1,0 +1,1959 @@
+{
+ "behavior_metrics": {
+  "base_obj_dis": [],
+  "closest_dist": [
+   0.061,
+   0.061,
+   0.061
+  ],
+  "curr_dist": [
+   0.184,
+   0.184,
+   0.184
+  ],
+  "diag_frac_cube_offtable": [
+   0.21,
+   0.21,
+   0.21
+  ],
+  "diag_frac_gripper_closed": [
+   0.55,
+   0.55,
+   0.55
+  ],
+  "diag_grasp_mean_height": [
+   0.083,
+   0.083,
+   0.083
+  ],
+  "grasp_rate": [
+   0.375,
+   0.375,
+   0.375
+  ],
+  "lifted_rate": [
+   0.0825,
+   0.0825,
+   0.0825
+  ],
+  "min_base_obj_dis": []
+ },
+ "conditions": {
+  "approach": {
+   "down": true,
+   "up": true
+  },
+  "grasp": {
+   "down": false,
+   "up": false
+  },
+  "lift": {
+   "down": false,
+   "up": true
+  },
+  "reach": {
+   "down": true,
+   "up": false
+  }
+ },
+ "entry_states": {
+  "approach": {
+   "_engaged": false,
+   "base_obj_dis": 1.8,
+   "curr_dist": 1.8,
+   "curr_height": 0.0,
+   "lifted_success_threshold": 0.35
+  },
+  "grasp": {
+   "_engaged": false,
+   "base_obj_dis": 0.75,
+   "curr_dist": 0.05,
+   "curr_height": 0.0,
+   "lifted_success_threshold": 0.35
+  },
+  "lift": {
+   "_engaged": true,
+   "base_obj_dis": 0.75,
+   "curr_dist": 0.05,
+   "curr_height": 0.0,
+   "lifted_success_threshold": 0.35
+  },
+  "reach": {
+   "_engaged": false,
+   "base_obj_dis": 0.75,
+   "curr_dist": 0.75,
+   "curr_height": 0.0,
+   "lifted_success_threshold": 0.35
+  }
+ },
+ "gate_params": {
+  "approach": [
+   "base_obj_dis",
+   1.8,
+   0.75
+  ],
+  "grasp": [
+   "curr_dist",
+   0.05,
+   0.05
+  ],
+  "lift": [
+   "curr_height",
+   0.0,
+   0.35
+  ],
+  "reach": [
+   "curr_dist",
+   0.75,
+   0.05
+  ]
+ },
+ "gates": {
+  "eureka_reward_iter2_resp0.py": {
+   "approach": {
+    "gates": [
+     [
+      "progress_gradient",
+      false,
+      {
+       "margin": 0.0,
+       "r_5pct": 0.0,
+       "r_initial": 0.0,
+       "state_var": "base_obj_dis"
+      }
+     ],
+     [
+      "success_signal",
+      false,
+      {
+       "margin": 0.0,
+       "r_success": 0.0
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ],
+     [
+      "attempt_vs_hold",
+      true,
+      {
+       "attempt_return": 0.0,
+       "hold_return": 0.0,
+       "slip_priced": true
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "actions",
+      "cube_z_vel",
+      "curr_dist",
+      "curr_height",
+      "lifted_now",
+      "lifted_object"
+     ]
+    ]
+   },
+   "grasp": {
+    "gates": [
+     [
+      "engagement_gradient",
+      false,
+      {
+       "margin": 0.0,
+       "r_disengaged": 0.0,
+       "r_engaged": 0.0
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "cube_z_vel",
+      "curr_height",
+      "lifted_now",
+      "lifted_object"
+     ]
+    ]
+   },
+   "lift": {
+    "gates": [
+     [
+      "progress_gradient",
+      false,
+      {
+       "margin": 0.0,
+       "r_5pct": 0.0,
+       "r_initial": 0.0,
+       "state_var": "curr_height"
+      }
+     ],
+     [
+      "success_signal",
+      true,
+      {
+       "margin": 9.643,
+       "r_success": 9.643
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ],
+     [
+      "attempt_vs_hold",
+      true,
+      {
+       "attempt_return": 0.279,
+       "hold_return": 0.0,
+       "slip_priced": true
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "actions",
+      "cube_z_vel",
+      "curr_dist",
+      "lifted_object"
+     ]
+    ]
+   },
+   "params": {
+    "w_anti_drop": 5.0,
+    "w_height": 5.0,
+    "w_intermediate": 5.0,
+    "w_success": 100.0,
+    "w_sustain": 5.0,
+    "w_vel": 5.0
+   },
+   "reach": {
+    "gates": [
+     [
+      "progress_gradient",
+      false,
+      {
+       "margin": 0.0,
+       "r_5pct": 0.0,
+       "r_initial": 0.0,
+       "state_var": "curr_dist"
+      }
+     ],
+     [
+      "success_signal",
+      false,
+      {
+       "margin": 0.0,
+       "r_success": 0.0
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ],
+     [
+      "attempt_vs_hold",
+      true,
+      {
+       "attempt_return": 0.0,
+       "hold_return": 0.0,
+       "slip_priced": true
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "actions",
+      "cube_z_vel",
+      "curr_height",
+      "lifted_now",
+      "lifted_object"
+     ]
+    ]
+   }
+  },
+  "eureka_reward_iter2_resp1.py": {
+   "approach": {
+    "gates": [
+     [
+      "progress_gradient",
+      false,
+      {
+       "margin": 0.0,
+       "r_5pct": 0.0,
+       "r_initial": 0.0,
+       "state_var": "base_obj_dis"
+      }
+     ],
+     [
+      "success_signal",
+      false,
+      {
+       "margin": 0.0,
+       "r_success": 0.0
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ],
+     [
+      "attempt_vs_hold",
+      true,
+      {
+       "attempt_return": 0.0,
+       "hold_return": 0.0,
+       "slip_priced": true
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "actions",
+      "cube_z_vel",
+      "curr_dist",
+      "curr_height",
+      "lifted_now",
+      "lifted_object"
+     ]
+    ]
+   },
+   "grasp": {
+    "gates": [
+     [
+      "engagement_gradient",
+      false,
+      {
+       "margin": 0.0,
+       "r_disengaged": 0.0,
+       "r_engaged": 0.0
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "cube_z_vel",
+      "curr_height",
+      "lifted_now",
+      "lifted_object"
+     ]
+    ]
+   },
+   "lift": {
+    "gates": [
+     [
+      "progress_gradient",
+      true,
+      {
+       "margin": 0.25,
+       "r_5pct": 0.25,
+       "r_initial": 0.0,
+       "state_var": "curr_height"
+      }
+     ],
+     [
+      "success_signal",
+      true,
+      {
+       "margin": 20.0,
+       "r_success": 20.0
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ],
+     [
+      "attempt_vs_hold",
+      true,
+      {
+       "attempt_return": 2.75,
+       "hold_return": 0.0,
+       "slip_priced": true
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "actions",
+      "cube_z_vel",
+      "curr_dist",
+      "lifted_object"
+     ]
+    ]
+   },
+   "params": {
+    "w_drop": 5.0,
+    "w_height": 5.0,
+    "w_milestones": 5.0,
+    "w_success": 100.0
+   },
+   "reach": {
+    "gates": [
+     [
+      "progress_gradient",
+      false,
+      {
+       "margin": 0.0,
+       "r_5pct": 0.0,
+       "r_initial": 0.0,
+       "state_var": "curr_dist"
+      }
+     ],
+     [
+      "success_signal",
+      false,
+      {
+       "margin": 0.0,
+       "r_success": 0.0
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ],
+     [
+      "attempt_vs_hold",
+      true,
+      {
+       "attempt_return": 0.0,
+       "hold_return": 0.0,
+       "slip_priced": true
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "actions",
+      "cube_z_vel",
+      "curr_height",
+      "lifted_now",
+      "lifted_object"
+     ]
+    ]
+   }
+  },
+  "eureka_reward_iter2_resp2.py": {
+   "approach": {
+    "gates": [
+     [
+      "progress_gradient",
+      false,
+      {
+       "margin": 0.0,
+       "r_5pct": -1.25,
+       "r_initial": -1.25,
+       "state_var": "base_obj_dis"
+      }
+     ],
+     [
+      "success_signal",
+      false,
+      {
+       "margin": 0.0,
+       "r_success": -1.25
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ],
+     [
+      "attempt_vs_hold",
+      true,
+      {
+       "attempt_return": -20.0,
+       "hold_return": -20.0,
+       "slip_priced": true
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "actions",
+      "cube_z_vel",
+      "curr_dist",
+      "curr_height",
+      "last_actions",
+      "lifted_now",
+      "lifted_object"
+     ]
+    ]
+   },
+   "grasp": {
+    "gates": [
+     [
+      "engagement_gradient",
+      false,
+      {
+       "margin": -1.25,
+       "r_disengaged": 0.0,
+       "r_engaged": -1.25
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "cube_z_vel",
+      "curr_height",
+      "last_actions",
+      "lifted_now",
+      "lifted_object"
+     ]
+    ]
+   },
+   "lift": {
+    "gates": [
+     [
+      "progress_gradient",
+      false,
+      {
+       "margin": 0.0,
+       "r_5pct": -1.25,
+       "r_initial": -1.25,
+       "state_var": "curr_height"
+      }
+     ],
+     [
+      "success_signal",
+      true,
+      {
+       "margin": 105.0,
+       "r_success": 103.75
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ],
+     [
+      "attempt_vs_hold",
+      true,
+      {
+       "attempt_return": -20.0,
+       "hold_return": -20.0,
+       "slip_priced": true
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "actions",
+      "cube_z_vel",
+      "curr_dist",
+      "last_actions",
+      "lifted_object"
+     ]
+    ]
+   },
+   "params": {
+    "w_action_smooth": 5.0,
+    "w_drop_pen": 5.0,
+    "w_height": 5.0,
+    "w_interm": 5.0,
+    "w_lifted_success_threshold": 100.0,
+    "w_success": 100.0,
+    "w_sustain": 5.0,
+    "w_z_vel": 5.0
+   },
+   "reach": {
+    "gates": [
+     [
+      "progress_gradient",
+      false,
+      {
+       "margin": 0.0,
+       "r_5pct": -1.25,
+       "r_initial": -1.25,
+       "state_var": "curr_dist"
+      }
+     ],
+     [
+      "success_signal",
+      false,
+      {
+       "margin": 0.0,
+       "r_success": -1.25
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ],
+     [
+      "attempt_vs_hold",
+      true,
+      {
+       "attempt_return": -20.0,
+       "hold_return": -20.0,
+       "slip_priced": true
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "actions",
+      "cube_z_vel",
+      "curr_height",
+      "last_actions",
+      "lifted_now",
+      "lifted_object"
+     ]
+    ]
+   }
+  },
+  "eureka_reward_iter2_resp3.py": {
+   "approach": {
+    "gates": [
+     [
+      "progress_gradient",
+      false,
+      {
+       "margin": 0.0,
+       "r_5pct": -0.125,
+       "r_initial": -0.125,
+       "state_var": "base_obj_dis"
+      }
+     ],
+     [
+      "success_signal",
+      false,
+      {
+       "margin": 0.0,
+       "r_success": -0.125
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ],
+     [
+      "attempt_vs_hold",
+      true,
+      {
+       "attempt_return": -2.0,
+       "hold_return": -2.0,
+       "slip_priced": true
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "actions",
+      "cube_z_vel",
+      "curr_dist",
+      "curr_height",
+      "last_actions",
+      "lifted_now",
+      "lifted_object"
+     ]
+    ]
+   },
+   "grasp": {
+    "gates": [
+     [
+      "engagement_gradient",
+      false,
+      {
+       "margin": -0.125,
+       "r_disengaged": 0.0,
+       "r_engaged": -0.125
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "cube_z_vel",
+      "curr_height",
+      "last_actions",
+      "lifted_now",
+      "lifted_object"
+     ]
+    ]
+   },
+   "lift": {
+    "gates": [
+     [
+      "progress_gradient",
+      false,
+      {
+       "margin": 0.087,
+       "r_5pct": -0.038,
+       "r_initial": -0.125,
+       "state_var": "curr_height"
+      }
+     ],
+     [
+      "success_signal",
+      true,
+      {
+       "margin": 11.75,
+       "r_success": 11.625
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ],
+     [
+      "attempt_vs_hold",
+      true,
+      {
+       "attempt_return": -1.038,
+       "hold_return": -2.0,
+       "slip_priced": true
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "actions",
+      "cube_z_vel",
+      "curr_dist",
+      "last_actions",
+      "lifted_object"
+     ]
+    ]
+   },
+   "params": {
+    "w_anti_drop": 5.0,
+    "w_height": 5.0,
+    "w_interm": 5.0,
+    "w_sustain": 5.0,
+    "w_z_vel": 5.0
+   },
+   "reach": {
+    "gates": [
+     [
+      "progress_gradient",
+      false,
+      {
+       "margin": 0.0,
+       "r_5pct": -0.125,
+       "r_initial": -0.125,
+       "state_var": "curr_dist"
+      }
+     ],
+     [
+      "success_signal",
+      false,
+      {
+       "margin": 0.0,
+       "r_success": -0.125
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ],
+     [
+      "attempt_vs_hold",
+      true,
+      {
+       "attempt_return": -2.0,
+       "hold_return": -2.0,
+       "slip_priced": true
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "actions",
+      "cube_z_vel",
+      "curr_height",
+      "last_actions",
+      "lifted_now",
+      "lifted_object"
+     ]
+    ]
+   }
+  },
+  "grasp_good_cand.py": {
+   "approach": {
+    "gates": [
+     [
+      "progress_gradient",
+      false,
+      {
+       "margin": 0.0,
+       "r_5pct": 0.184,
+       "r_initial": 0.184,
+       "state_var": "base_obj_dis"
+      }
+     ],
+     [
+      "success_signal",
+      false,
+      {
+       "margin": 0.0,
+       "r_success": 0.184
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ],
+     [
+      "attempt_vs_hold",
+      true,
+      {
+       "attempt_return": 2.943,
+       "hold_return": 2.943,
+       "slip_priced": true
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "actions",
+      "curr_dist"
+     ]
+    ]
+   },
+   "grasp": {
+    "gates": [
+     [
+      "engagement_gradient",
+      true,
+      {
+       "margin": 0.184,
+       "r_disengaged": 0.0,
+       "r_engaged": 0.184
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ]
+    ],
+    "purity": [
+     true,
+     []
+    ]
+   },
+   "lift": {
+    "gates": [
+     [
+      "progress_gradient",
+      false,
+      {
+       "margin": 0.0,
+       "r_5pct": 0.184,
+       "r_initial": 0.184,
+       "state_var": "curr_height"
+      }
+     ],
+     [
+      "success_signal",
+      false,
+      {
+       "margin": 0.0,
+       "r_success": 0.184
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ],
+     [
+      "attempt_vs_hold",
+      true,
+      {
+       "attempt_return": 2.943,
+       "hold_return": 2.943,
+       "slip_priced": true
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "actions",
+      "curr_dist"
+     ]
+    ]
+   },
+   "params": {},
+   "reach": {
+    "gates": [
+     [
+      "progress_gradient",
+      false,
+      {
+       "margin": 0.0,
+       "r_5pct": 0.0,
+       "r_initial": 0.0,
+       "state_var": "curr_dist"
+      }
+     ],
+     [
+      "success_signal",
+      true,
+      {
+       "margin": 0.184,
+       "r_success": 0.184
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ],
+     [
+      "attempt_vs_hold",
+      true,
+      {
+       "attempt_return": 0.0,
+       "hold_return": 0.0,
+       "slip_priced": true
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "actions"
+     ]
+    ]
+   }
+  },
+  "lift_ratchet_winner.py": {
+   "approach": {
+    "gates": [
+     [
+      "progress_gradient",
+      false,
+      {
+       "margin": 0.0,
+       "r_5pct": 0.0,
+       "r_initial": 0.0,
+       "state_var": "base_obj_dis"
+      }
+     ],
+     [
+      "success_signal",
+      false,
+      {
+       "margin": 0.0,
+       "r_success": 0.0
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ],
+     [
+      "attempt_vs_hold",
+      true,
+      {
+       "attempt_return": 0.0,
+       "hold_return": 0.0,
+       "slip_priced": true
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "curr_height",
+      "highest_object",
+      "lifted_now"
+     ]
+    ]
+   },
+   "grasp": {
+    "gates": [
+     [
+      "engagement_gradient",
+      false,
+      {
+       "margin": 0.0,
+       "r_disengaged": 0.0,
+       "r_engaged": 0.0
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "curr_height",
+      "highest_object",
+      "lifted_now"
+     ]
+    ]
+   },
+   "lift": {
+    "gates": [
+     [
+      "progress_gradient",
+      true,
+      {
+       "margin": 0.087,
+       "r_5pct": 0.087,
+       "r_initial": 0.0,
+       "state_var": "curr_height"
+      }
+     ],
+     [
+      "success_signal",
+      true,
+      {
+       "margin": 1.75,
+       "r_success": 1.75
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ],
+     [
+      "attempt_vs_hold",
+      false,
+      {
+       "attempt_return": -0.087,
+       "hold_return": 0.0,
+       "slip_priced": true
+      }
+     ]
+    ],
+    "purity": [
+     true,
+     []
+    ]
+   },
+   "params": {
+    "w_drop": 5.0,
+    "w_height": 5.0,
+    "w_lifted": 50.0
+   },
+   "reach": {
+    "gates": [
+     [
+      "progress_gradient",
+      false,
+      {
+       "margin": 0.0,
+       "r_5pct": 0.0,
+       "r_initial": 0.0,
+       "state_var": "curr_dist"
+      }
+     ],
+     [
+      "success_signal",
+      false,
+      {
+       "margin": 0.0,
+       "r_success": 0.0
+      }
+     ],
+     [
+      "zero_floor",
+      true,
+      {
+       "r_trivial": 0.0
+      }
+     ],
+     [
+      "attempt_vs_hold",
+      true,
+      {
+       "attempt_return": 0.0,
+       "hold_return": 0.0,
+       "slip_priced": true
+      }
+     ]
+    ],
+    "purity": [
+     false,
+     [
+      "curr_height",
+      "highest_object",
+      "lifted_now"
+     ]
+    ]
+   }
+  }
+ },
+ "manifests": {
+  "ENV_PREAMBLE": "\nRobot: quadruped base with a 6-DOF arm and a 1-DOF gripper.\nStart condition each episode: the robot stands approximately 2 meters from a\ntable with the target object on it. Nothing is pretrained; every skill the\ntask requires, including locomotion, must be produced by your staged training.\nArm horizontal reach: 0.55-0.9m from the base.\n",
+  "MAX_STAGES": 5,
+  "METRIC_MANIFEST": {
+   "base_obj_dis": "current base-to-object horizontal distance (meters)",
+   "closest_dist": "minimum gripper-to-object distance reached this episode (meters); <0.05 means the gripper reached the object",
+   "curr_dist": "current gripper-to-object distance (meters)",
+   "diag_frac_cube_offtable": "fraction of envs whose object is >1cm off the table",
+   "diag_frac_gripper_closed": "fraction of envs commanding the gripper closed",
+   "diag_grasp_mean_height": "mean object height above table among gripping envs (meters); >0.02 indicates real lifting behavior in the population",
+   "grasp_rate": "fraction of envs currently gripping (closed within 8cm of object); converged grasp policies read 0.3-0.6 during active training",
+   "lifted_rate": "SNAPSHOT fraction of envs in the success state at the sampled instant; success states are brief, so strong policies read only 0.05-0.25 -- do not treat as per-episode success probability",
+   "min_base_obj_dis": "minimum base-to-object horizontal distance reached this episode (meters)"
+  },
+  "MIN_SUSTAIN": 3,
+  "VARIABLE_MANIFEST": {
+   "actions": "(N,9) policy output, clamped to [-1,1] as seen by rewards; [6]=gripper, SIGN determines physics (>=0 opens, <0 closes), magnitude does not; [7]=base lin vel cmd, [8]=base ang vel cmd",
+   "base_obj_dis": "(N,) horizontal distance from base to object (meters)",
+   "base_yaw_quat": "(N,4) base yaw quaternion [x,y,z,w]",
+   "closest_dist": "(N,) minimum curr_dist achieved this episode",
+   "commands": "(N,3) processed velocity commands [vx, vy, wz]",
+   "cube_pos": "(N,3) object position in world frame",
+   "cube_z_vel": "(N,) object vertical velocity, positive = rising",
+   "curr_dist": "(N,) 3D distance from gripper tip to object center; a few cm means the gripper is at the object",
+   "curr_height": "(N,) object height above the table surface; 0 at reset, main lift progress signal; most of training has it < 0.10m",
+   "dof_vel": "(N,18) joint velocities",
+   "ee_forward_dot_cube": "(N,) cos-similarity of gripper +X with gripper-to-object direction; the gripper grips from the side, so this stays ~0.15 even during a real grip -- do not gate rewards on it",
+   "ee_orn": "(N,4) gripper orientation quaternion [x,y,z,w]",
+   "ee_pos": "(N,3) gripper tip position in world frame",
+   "highest_object": "(N,) maximum curr_height achieved so far (banked; useful for delta-progress rewards)",
+   "last_actions": "(N,9) previous policy output",
+   "lifted_init_threshold": "float, initial-lift height (~0.05m)",
+   "lifted_now": "(N,) bool, true while in the success state; use for sustained-hold reward",
+   "lifted_object": "(N,) bool, true only above the full success threshold AND gripper at object; sparse -- do not gate continuous terms on it",
+   "lifted_success_threshold": "float, full success height (~0.35m)",
+   "min_base_obj_dis": "(N,) minimum base_obj_dis achieved this episode",
+   "robot_base_pos": "(N,3) base position in world frame",
+   "robot_base_vel": "(N,3) base linear velocity",
+   "table_heights": "(N,) table surface height"
+  },
+  "stage_plan_instruction": "\nAdditionally, include a third field \"stage_plan\" in your JSON output.\n\nWatch the demonstration and decompose the task into training stages. Each\nstage is trained to convergence before the next begins; earlier stages'\nrewards remain active as frozen layers. Decompose only where the skill and\nits progress signal genuinely change; merge steps that share a progress\nsignal. A single stage is acceptable if the task does not benefit from\ndecomposition. At most 5 stages.\n\n\"stage_plan\": [\n  {\n    \"name\": \"short_identifier\",\n    \"description\": \"1-3 sentences: what the robot must achieve in this stage\",\n    \"mask_arm\": true/false,   // true if the arm should be locked this stage\n    \"progress_variables\": [\"...\"],  // environment variables (from the documented\n                                    // set) that measure this stage's progress;\n                                    // this stage's reward may use ONLY these\n    \"advance_condition\": {          // when training advances to the next stage\n      \"metric\": \"...\",              // one of the LOGGED METRICS listed below\n      \"op\": \">\" | \"<\" | \">=\" | \"<=\",\n      \"threshold\": <number>,\n      \"sustain_readings\": <int >= 3>  // consecutive readings required; single\n                                      // snapshots are noisy\n    }\n  }, ...\n]\n\nLOGGED METRICS available for advance_condition (measured by the environment,\nindependent of any reward function):\n    base_obj_dis: current base-to-object horizontal distance (meters)\n    closest_dist: minimum gripper-to-object distance reached this episode (meters); <0.05 means the gripper reached the object\n    curr_dist: current gripper-to-object distance (meters)\n    diag_frac_cube_offtable: fraction of envs whose object is >1cm off the table\n    diag_frac_gripper_closed: fraction of envs commanding the gripper closed\n    diag_grasp_mean_height: mean object height above table among gripping envs (meters); >0.02 indicates real lifting behavior in the population\n    grasp_rate: fraction of envs currently gripping (closed within 8cm of object); converged grasp policies read 0.3-0.6 during active training\n    lifted_rate: SNAPSHOT fraction of envs in the success state at the sampled instant; success states are brief, so strong policies read only 0.05-0.25 -- do not treat as per-episode success probability\n    min_base_obj_dis: minimum base-to-object horizontal distance reached this episode (meters)\n\nChoose conditions that measure the stage's actual skill, not its reward.\nThe final stage's advance_condition is the task's success criterion.\n"
+ },
+ "mock_state": {
+  "default": [
+   {
+    "actions": {
+     "tensor_shape": [
+      1,
+      9
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "base_obj_dis": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.7
+     ]
+    },
+    "base_object_distance_threshold": 0.6,
+    "base_yaw_quat": {
+     "tensor_shape": [
+      1,
+      4
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    "closest_dist": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      1.5
+     ]
+    },
+    "commands": {
+     "tensor_shape": [
+      1,
+      3
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "cube_pos": {
+     "tensor_shape": [
+      1,
+      3
+     ],
+     "values": [
+      2.0,
+      0.0,
+      0.8
+     ]
+    },
+    "cube_z_vel": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.0
+     ]
+    },
+    "curr_dist": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      1.5
+     ]
+    },
+    "curr_height": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.0
+     ]
+    },
+    "dof_vel": {
+     "tensor_shape": [
+      1,
+      19
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "ee_forward_dot_cube": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.0
+     ]
+    },
+    "ee_orn": {
+     "tensor_shape": [
+      1,
+      4
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    "ee_palm_dot_down": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.0
+     ]
+    },
+    "ee_pos": {
+     "tensor_shape": [
+      1,
+      3
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "global_step_counter": 20000.0,
+    "highest_object": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.0
+     ]
+    },
+    "last_actions": {
+     "tensor_shape": [
+      1,
+      9
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "lifted_init_threshold": 0.05,
+    "lifted_now": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.0
+     ]
+    },
+    "lifted_object": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.0
+     ]
+    },
+    "lifted_success_threshold": 0.35,
+    "min_base_obj_dis": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.7
+     ]
+    },
+    "params": {},
+    "robot_base_pos": {
+     "tensor_shape": [
+      1,
+      3
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "robot_base_vel": {
+     "tensor_shape": [
+      1,
+      3
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "table_heights": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.5
+     ]
+    }
+   },
+   {
+    "tensor_shape": [
+     1,
+     3
+    ],
+    "values": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "engaged": [
+   {
+    "actions": {
+     "tensor_shape": [
+      1,
+      9
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.5,
+      0.0,
+      0.0
+     ]
+    },
+    "base_obj_dis": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.7
+     ]
+    },
+    "base_object_distance_threshold": 0.6,
+    "base_yaw_quat": {
+     "tensor_shape": [
+      1,
+      4
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    "closest_dist": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.05
+     ]
+    },
+    "commands": {
+     "tensor_shape": [
+      1,
+      3
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "cube_pos": {
+     "tensor_shape": [
+      1,
+      3
+     ],
+     "values": [
+      2.0,
+      0.0,
+      0.8
+     ]
+    },
+    "cube_z_vel": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.0
+     ]
+    },
+    "curr_dist": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.05
+     ]
+    },
+    "curr_height": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.1
+     ]
+    },
+    "dof_vel": {
+     "tensor_shape": [
+      1,
+      19
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "ee_forward_dot_cube": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.0
+     ]
+    },
+    "ee_orn": {
+     "tensor_shape": [
+      1,
+      4
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    "ee_palm_dot_down": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.0
+     ]
+    },
+    "ee_pos": {
+     "tensor_shape": [
+      1,
+      3
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "global_step_counter": 20000.0,
+    "highest_object": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.0
+     ]
+    },
+    "last_actions": {
+     "tensor_shape": [
+      1,
+      9
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "lifted_init_threshold": 0.05,
+    "lifted_now": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      1.0
+     ]
+    },
+    "lifted_object": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      1.0
+     ]
+    },
+    "lifted_success_threshold": 0.35,
+    "min_base_obj_dis": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.7
+     ]
+    },
+    "params": {},
+    "robot_base_pos": {
+     "tensor_shape": [
+      1,
+      3
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "robot_base_vel": {
+     "tensor_shape": [
+      1,
+      3
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "table_heights": {
+     "tensor_shape": [
+      1
+     ],
+     "values": [
+      0.5
+     ]
+    }
+   },
+   {
+    "tensor_shape": [
+     1,
+     3
+    ],
+    "values": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ]
+ },
+ "plan_to_stages": [
+  {
+   "advance_condition": {
+    "metric": "min_base_obj_dis",
+    "op": "<",
+    "sustain_readings": 5,
+    "threshold": 0.75
+   },
+   "description": "The robot must learn to walk towards the table and stop within operable reach of the target object. The arm joints are locked to simplify the initial locomotion learning phase.",
+   "mask_arm": true,
+   "name": "approach",
+   "progress_variables": [
+    "base_obj_dis",
+    "min_base_obj_dis"
+   ],
+   "resume_from_prev": false
+  },
+  {
+   "advance_condition": {
+    "metric": "closest_dist",
+    "op": "<",
+    "sustain_readings": 5,
+    "threshold": 0.05
+   },
+   "description": "With the base capable of reaching the table, the arm is unmasked. The robot must coordinate its stance and arm to bring the gripper tip to the target object.",
+   "mask_arm": false,
+   "name": "reach",
+   "progress_variables": [
+    "curr_dist",
+    "closest_dist"
+   ],
+   "resume_from_prev": true
+  },
+  {
+   "advance_condition": {
+    "metric": "grasp_rate",
+    "op": ">",
+    "sustain_readings": 5,
+    "threshold": 0.3
+   },
+   "description": "Once the gripper reliably reaches the object, the robot must learn to output the correct action command to close the gripper and secure a hold on the object.",
+   "mask_arm": false,
+   "name": "grasp",
+   "progress_variables": [
+    "actions",
+    "curr_dist"
+   ],
+   "resume_from_prev": true
+  },
+  {
+   "advance_condition": {
+    "metric": "lifted_rate",
+    "op": ">",
+    "sustain_readings": 5,
+    "threshold": 0.1
+   },
+   "description": "With the object grasped, the robot must exert upward force to lift it off the table and hold it at the target success height.",
+   "mask_arm": false,
+   "name": "lift",
+   "progress_variables": [
+    "curr_height",
+    "highest_object",
+    "lifted_now"
+   ],
+   "resume_from_prev": true
+  }
+ ],
+ "plan_validation": {
+  "bad_metric": [
+   false,
+   [
+    "stage[0] 'approach': condition metric 'not_a_metric' is not a logged metric. Choose from: ['base_obj_dis', 'closest_dist', 'curr_dist', 'diag_frac_cube_offtable', 'diag_frac_gripper_closed', 'diag_grasp_mean_height', 'grasp_rate', 'lifted_rate', 'min_base_obj_dis']",
+    "stage[3] 'lift': previous stage 'grasp' is certified by engagement metric 'grasp_rate', whose state is invisible to distance/height variables once abandoned. Add ['actions', 'curr_dist'] to 'lift'.progress_variables so its rewards CAN maintain the certified behavior; without them the inherited skill has no economic protection and will wash out."
+   ]
+  ],
+  "low_sustain": [
+   false,
+   [
+    "stage[1] 'reach': sustain_readings must be >= 3 (single snapshots are noise; lifted_rate is a brief-state snapshot)",
+    "stage[3] 'lift': previous stage 'grasp' is certified by engagement metric 'grasp_rate', whose state is invisible to distance/height variables once abandoned. Add ['actions', 'curr_dist'] to 'lift'.progress_variables so its rewards CAN maintain the certified behavior; without them the inherited skill has no economic protection and will wash out."
+   ]
+  ],
+  "missing_field": [
+   false,
+   [
+    "stage[2] missing required field 'mask_arm'",
+    "stage[3] 'lift': previous stage 'grasp' is certified by engagement metric 'grasp_rate', whose state is invisible to distance/height variables once abandoned. Add ['actions', 'curr_dist'] to 'lift'.progress_variables so its rewards CAN maintain the certified behavior; without them the inherited skill has no economic protection and will wash out."
+   ]
+  ],
+  "reference": [
+   false,
+   [
+    "stage[3] 'lift': previous stage 'grasp' is certified by engagement metric 'grasp_rate', whose state is invisible to distance/height variables once abandoned. Add ['actions', 'curr_dist'] to 'lift'.progress_variables so its rewards CAN maintain the certified behavior; without them the inherited skill has no economic protection and will wash out."
+   ]
+  ],
+  "seam_missing": [
+   false,
+   [
+    "stage[3] 'lift': previous stage 'grasp' is certified by engagement metric 'grasp_rate', whose state is invisible to distance/height variables once abandoned. Add ['actions', 'curr_dist'] to 'lift'.progress_variables so its rewards CAN maintain the certified behavior; without them the inherited skill has no economic protection and will wash out."
+   ]
+  ],
+  "too_many_stages": [
+   false,
+   [
+    "stage_plan has 6 stages; allowed range is 1..5. Merge micro-steps that share a progress variable; split only where the skill and its progress signal genuinely change.",
+    "duplicate stage name 'approach'",
+    "duplicate stage name 'reach'",
+    "stage[3] 'lift': previous stage 'grasp' is certified by engagement metric 'grasp_rate', whose state is invisible to distance/height variables once abandoned. Add ['actions', 'curr_dist'] to 'lift'.progress_variables so its rewards CAN maintain the certified behavior; without them the inherited skill has no economic protection and will wash out."
+   ]
+  ],
+  "unknown_var": [
+   false,
+   [
+    "stage[0] 'approach': unknown variable 'not_a_var'. Choose only from the documented environment variables.",
+    "stage[3] 'lift': previous stage 'grasp' is certified by engagement metric 'grasp_rate', whose state is invisible to distance/height variables once abandoned. Add ['actions', 'curr_dist'] to 'lift'.progress_variables so its rewards CAN maintain the certified behavior; without them the inherited skill has no economic protection and will wash out."
+   ]
+  ]
+ },
+ "signatures": {
+  "eureka_ensure_params": "def compute_reward_eureka(\n    curr_dist: torch.Tensor, curr_height: torch.Tensor, base_obj_dis: torch.Tensor,\n    lifted_object: torch.Tensor, lifted_now: torch.Tensor, highest_object: torch.Tensor,\n    ee_pos: torch.Tensor, ee_orn: torch.Tensor, base_yaw_quat: torch.Tensor,\n    cube_pos: torch.Tensor, robot_base_pos: torch.Tensor, robot_base_vel: torch.Tensor,\n    dof_vel: torch.Tensor, actions: torch.Tensor, last_actions: torch.Tensor,\n    commands: torch.Tensor, table_heights: torch.Tensor,\n    lifted_success_threshold: float, lifted_init_threshold: float,\n    base_object_distance_threshold: float, global_step_counter: float,\n    ee_forward_dot_cube: torch.Tensor, ee_palm_dot_down: torch.Tensor,\n    cube_z_vel: torch.Tensor,\n    closest_dist: torch.Tensor, min_base_obj_dis: torch.Tensor,\n    params: Dict[str, float],\n) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:\n    return x, {}\n",
+  "prompt_reward_signature_txt": "@torch.jit.script\ndef compute_reward_eureka(\n    curr_dist: torch.Tensor, curr_height: torch.Tensor, base_obj_dis: torch.Tensor,\n    lifted_object: torch.Tensor, lifted_now: torch.Tensor, highest_object: torch.Tensor,\n    ee_pos: torch.Tensor, ee_orn: torch.Tensor, base_yaw_quat: torch.Tensor,\n    cube_pos: torch.Tensor, robot_base_pos: torch.Tensor, robot_base_vel: torch.Tensor,\n    dof_vel: torch.Tensor, actions: torch.Tensor, last_actions: torch.Tensor,\n    commands: torch.Tensor, table_heights: torch.Tensor,\n    lifted_success_threshold: float, lifted_init_threshold: float,\n    base_object_distance_threshold: float, global_step_counter: float,\n    ee_forward_dot_cube: torch.Tensor, ee_palm_dot_down: torch.Tensor,\n    cube_z_vel: torch.Tensor,\n    closest_dist: torch.Tensor, min_base_obj_dis: torch.Tensor,\n) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:\n    # YOUR IMPLEMENTATION HERE\n    ...\n    return total_reward, reward_dict_with_components\n\nCRITICAL CONSTRAINT: Your function MUST accept ALL 26 arguments shown above,\nin EXACTLY this order, with EXACTLY these names and type annotations.\nDo NOT add arguments. Do NOT remove arguments. Do NOT reorder arguments.\nYou may IGNORE any argument you don't use inside the function body, but\nthe argument list must remain complete and unchanged. The runtime will\npass all 26 arguments positionally \u2014 any signature mismatch crashes training.\n",
+  "validation_CANONICAL": "def compute_reward_eureka(\n    curr_dist: torch.Tensor, curr_height: torch.Tensor, base_obj_dis: torch.Tensor,\n    lifted_object: torch.Tensor, lifted_now: torch.Tensor, highest_object: torch.Tensor,\n    ee_pos: torch.Tensor, ee_orn: torch.Tensor, base_yaw_quat: torch.Tensor,\n    cube_pos: torch.Tensor, robot_base_pos: torch.Tensor, robot_base_vel: torch.Tensor,\n    dof_vel: torch.Tensor, actions: torch.Tensor, last_actions: torch.Tensor,\n    commands: torch.Tensor, table_heights: torch.Tensor,\n    lifted_success_threshold: float, lifted_init_threshold: float,\n    base_object_distance_threshold: float, global_step_counter: float,\n    ee_forward_dot_cube: torch.Tensor, ee_palm_dot_down: torch.Tensor,\n    cube_z_vel: torch.Tensor,\n    params: Dict[str, float],\n) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:"
+ },
+ "stage_prompts": [
+  {
+   "addendum": "\n\nStage: approach (additive composition mode, auto-decomposed). Earlier stages' rewards are already provided as frozen base layers; your reward is ADDED on top. Your job this stage: The robot must learn to walk towards the table and stop within operable reach of the target object. The arm joints are locked to simplify the initial locomotion learning phase. \n\nDO NOT include reward terms for other stages' skills; those are handled by frozen layers or later stages. Use ONLY the variables documented for this stage. \n\nThis stage is trained until: min_base_obj_dis < 0.75 for 5 consecutive readings. Design the reward so genuine progress toward that criterion pays from the very first step of improvement (no dead zones at the starting state).",
+   "name": "approach",
+   "obs_doc": "Environment - STAGE: approach (auto-decomposed, additive composition).\nThe robot must learn to walk towards the table and stop within operable reach of the target object. The arm joints are locked to simplify the initial locomotion learning phase.\n\nUse ONLY these variables in your reward function:\n    base_obj_dis: (N,) horizontal distance from base to object (meters)\n    min_base_obj_dis: (N,) minimum base_obj_dis achieved this episode\n",
+   "purity_vars": [
+    "base_obj_dis",
+    "min_base_obj_dis",
+    "params"
+   ],
+   "refine_guidance": "You are refining a approach-stage reward in an auto-decomposed curriculum. The stage's goal: The robot must learn to walk towards the table and stop within operable reach of the target object. The arm joints are locked to simplify the initial locomotion learning phase. Training advances when min_base_obj_dis < 0.75 for 5 consecutive readings. ONLY tune parameters governing this stage's skill; parameters from frozen earlier layers are not yours to change."
+  },
+  {
+   "addendum": "\n\nStage: reach (additive composition mode, auto-decomposed). Earlier stages' rewards are already provided as frozen base layers; your reward is ADDED on top. Your job this stage: With the base capable of reaching the table, the arm is unmasked. The robot must coordinate its stance and arm to bring the gripper tip to the target object. \n\nDO NOT include reward terms for other stages' skills; those are handled by frozen layers or later stages. Use ONLY the variables documented for this stage. \n\nThis stage is trained until: closest_dist < 0.05 for 5 consecutive readings. Design the reward so genuine progress toward that criterion pays from the very first step of improvement (no dead zones at the starting state).",
+   "name": "reach",
+   "obs_doc": "Environment - STAGE: reach (auto-decomposed, additive composition).\nWith the base capable of reaching the table, the arm is unmasked. The robot must coordinate its stance and arm to bring the gripper tip to the target object.\n\nUse ONLY these variables in your reward function:\n    curr_dist: (N,) 3D distance from gripper tip to object center; a few cm means the gripper is at the object\n    closest_dist: (N,) minimum curr_dist achieved this episode\n",
+   "purity_vars": [
+    "closest_dist",
+    "curr_dist",
+    "params"
+   ],
+   "refine_guidance": "You are refining a reach-stage reward in an auto-decomposed curriculum. The stage's goal: With the base capable of reaching the table, the arm is unmasked. The robot must coordinate its stance and arm to bring the gripper tip to the target object. Training advances when closest_dist < 0.05 for 5 consecutive readings. ONLY tune parameters governing this stage's skill; parameters from frozen earlier layers are not yours to change."
+  },
+  {
+   "addendum": "\n\nStage: grasp (additive composition mode, auto-decomposed). Earlier stages' rewards are already provided as frozen base layers; your reward is ADDED on top. Your job this stage: Once the gripper reliably reaches the object, the robot must learn to output the correct action command to close the gripper and secure a hold on the object. \n\nDO NOT include reward terms for other stages' skills; those are handled by frozen layers or later stages. Use ONLY the variables documented for this stage. \n\nThis stage is trained until: grasp_rate > 0.3 for 5 consecutive readings. Design the reward so genuine progress toward that criterion pays from the very first step of improvement (no dead zones at the starting state).",
+   "name": "grasp",
+   "obs_doc": "Environment - STAGE: grasp (auto-decomposed, additive composition).\nOnce the gripper reliably reaches the object, the robot must learn to output the correct action command to close the gripper and secure a hold on the object.\n\nUse ONLY these variables in your reward function:\n    actions: (N,9) policy output, clamped to [-1,1] as seen by rewards; [6]=gripper, SIGN determines physics (>=0 opens, <0 closes), magnitude does not; [7]=base lin vel cmd, [8]=base ang vel cmd\n    curr_dist: (N,) 3D distance from gripper tip to object center; a few cm means the gripper is at the object\n",
+   "purity_vars": [
+    "actions",
+    "curr_dist",
+    "params"
+   ],
+   "refine_guidance": "You are refining a grasp-stage reward in an auto-decomposed curriculum. The stage's goal: Once the gripper reliably reaches the object, the robot must learn to output the correct action command to close the gripper and secure a hold on the object. Training advances when grasp_rate > 0.3 for 5 consecutive readings. ONLY tune parameters governing this stage's skill; parameters from frozen earlier layers are not yours to change."
+  },
+  {
+   "addendum": "\n\nStage: lift (additive composition mode, auto-decomposed). Earlier stages' rewards are already provided as frozen base layers; your reward is ADDED on top. Your job this stage: With the object grasped, the robot must exert upward force to lift it off the table and hold it at the target success height. \n\nDO NOT include reward terms for other stages' skills; those are handled by frozen layers or later stages. Use ONLY the variables documented for this stage. \n\nThis stage is trained until: lifted_rate > 0.1 for 5 consecutive readings. Design the reward so genuine progress toward that criterion pays from the very first step of improvement (no dead zones at the starting state).",
+   "name": "lift",
+   "obs_doc": "Environment - STAGE: lift (auto-decomposed, additive composition).\nWith the object grasped, the robot must exert upward force to lift it off the table and hold it at the target success height.\n\nUse ONLY these variables in your reward function:\n    curr_height: (N,) object height above the table surface; 0 at reset, main lift progress signal; most of training has it < 0.10m\n    highest_object: (N,) maximum curr_height achieved so far (banked; useful for delta-progress rewards)\n    lifted_now: (N,) bool, true while in the success state; use for sustained-hold reward\n\nIMPORTANT -- maintain the inherited skill: the previous stage 'grasp' was certified by [grasp_rate > 0.3 for 5 consecutive readings]. That behavior does NOT persist on its own during further training. Include a weighted term (with a tunable parameter) that keeps paying for the certified behavior while this stage's new objective is learned; without it, the inherited skill will degrade and this stage's objective may become unreachable.\n",
+   "purity_vars": [
+    "curr_height",
+    "highest_object",
+    "lifted_now",
+    "params"
+   ],
+   "refine_guidance": "You are refining a lift-stage reward in an auto-decomposed curriculum. The stage's goal: With the object grasped, the robot must exert upward force to lift it off the table and hold it at the target success height. Training advances when lifted_rate > 0.1 for 5 consecutive readings. ONLY tune parameters governing this stage's skill; parameters from frozen earlier layers are not yours to change.\nIMPORTANT -- maintain the inherited skill: the previous stage 'grasp' was certified by [grasp_rate > 0.3 for 5 consecutive readings]. That behavior does NOT persist on its own during further training. Include a weighted term (with a tunable parameter) that keeps paying for the certified behavior while this stage's new objective is learned; without it, the inherited skill will degrade and this stage's objective may become unreachable.\n"
+  }
+ ],
+ "validation_consts": {
+  "DISTANCE_METRICS": [
+   "base_obj_dis",
+   "closest_dist",
+   "curr_dist",
+   "min_base_obj_dis"
+  ],
+  "ENGAGEMENT_METRICS": [
+   "diag_frac_gripper_closed",
+   "grasp_rate"
+  ],
+  "METRIC_TO_STATE": {
+   "base_obj_dis": [
+    "base_obj_dis",
+    "decrease"
+   ],
+   "closest_dist": [
+    "curr_dist",
+    "decrease"
+   ],
+   "curr_dist": [
+    "curr_dist",
+    "decrease"
+   ],
+   "diag_frac_cube_offtable": [
+    "curr_height",
+    "increase"
+   ],
+   "diag_frac_gripper_closed": [
+    "curr_dist",
+    "decrease"
+   ],
+   "diag_grasp_mean_height": [
+    "curr_height",
+    "increase"
+   ],
+   "grasp_rate": [
+    "curr_dist",
+    "decrease"
+   ],
+   "lifted_rate": [
+    "curr_height",
+    "increase"
+   ],
+   "min_base_obj_dis": [
+    "base_obj_dis",
+    "decrease"
+   ]
+  },
+  "ZERO_FLOOR_MAX": 0.5
+ }
+}

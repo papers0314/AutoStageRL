@@ -1,0 +1,132 @@
+{
+  "_doc": "Per-stage training settings for each release folder. 'all' applies to every stage; a stage number adds to it. env: variables set for that stage. flags_off: training flags dropped. min_steps: the stage trains at least this many steps.",
+  "b1z1_drawer": {
+    "all": {
+      "env": {
+        "H2Q_RESTART_EVERY": "500"
+      }
+    },
+    "0": {
+      "flags_off": [
+        "--near_goal_stop"
+      ]
+    },
+    "1": {
+      "flags_off": [
+        "--near_goal_stop"
+      ]
+    }
+  },
+  "g1_lift": {
+    "1": {
+      "env": {
+        "H2Q_POLICY_BOUND_DIMS": "0,1,2,3,4,5,6",
+        "H2Q_RESUME_STD_MAX": "0:0.3,1:0.3,2:0.3,6:0.3",
+        "H2Q_RESUME_OBS_STD_MIN": "6-8:0.1,9-12:0.1,13-15:0.1,16-18:0.1,32-38:0.2,39-45:0.05,46-47:0.1,49-55:0.5,58:0.5"
+      }
+    },
+    "2": {
+      "env": {
+        "H2Q_POLICY_BOUND_DIMS": "0,1,2,3,4,5,6",
+        "H2Q_RESTART_EVERY": "500",
+        "H2Q_RESUME_STD_MIN": "2:0.4"
+      }
+    }
+  },
+  "b1z1_carry": {
+    "all": {
+      "env": {
+        "H2Q_RESTART_EVERY": "500",
+        "H2Q_EP_LEN": "300"
+      }
+    },
+    "0": {
+      "env": {
+        "H2Q_WRIST_SELF_COLLISION": "1"
+      },
+      "min_steps": 5000
+    },
+    "1": {
+      "env": {
+        "H2Q_WRIST_SELF_COLLISION": "1"
+      }
+    },
+    "2": {
+      "env": {
+        "H2Q_WRIST_SELF_COLLISION": "1"
+      }
+    }
+  },
+  "curi_drawer": {
+    "all": {
+      "env": {
+        "H2Q_RESTART_EVERY": "250",
+        "H2Q_CKPT_INTERVAL": "250"
+      }
+    }
+  },
+  "curi_carry": {
+    "0": {
+      "env": {
+        "H2Q_RESTART_EVERY": "250",
+        "H2Q_CKPT_INTERVAL": "250",
+        "H2Q_CONTACT_OFFSET": "0.005"
+      }
+    },
+    "1": {
+      "env": {
+        "H2Q_RESTART_EVERY": "125",
+        "H2Q_CKPT_INTERVAL": "125",
+        "H2Q_MAX_RETRIES": "20",
+        "H2Q_CONTACT_OFFSET": "0.005"
+      }
+    },
+    "2": {
+      "env": {
+        "H2Q_RESTART_EVERY": "125",
+        "H2Q_CKPT_INTERVAL": "125",
+        "H2Q_MAX_RETRIES": "20"
+      }
+    },
+    "3": {
+      "env": {
+        "H2Q_RESTART_EVERY": "500",
+        "H2Q_CKPT_INTERVAL": "125",
+        "H2Q_MAX_RETRIES": "20"
+      }
+    }
+  },
+  "g1_carry": {
+    "all": {
+      "env": {
+        "H2Q_RESTART_EVERY": "250",
+        "H2Q_CKPT_INTERVAL": "125",
+        "H2Q_MAX_RETRIES": "20"
+      }
+    },
+    "1": {
+      "env": {
+        "H2Q_AUTO_CARRY": "0"
+      }
+    },
+    "3": {
+      "env": {
+        "H2Q_EP_LEN": "300"
+      }
+    }
+  },
+  "curi_lift": {
+    "all": {
+      "env": {
+        "H2Q_RESTART_EVERY": "250",
+        "H2Q_CKPT_INTERVAL": "125",
+        "H2Q_MAX_RETRIES": "20"
+      }
+    },
+    "2": {
+      "env": {
+        "H2Q_POLICY_BOUND_DIMS": "0,1,3,4,5"
+      }
+    }
+  }
+}

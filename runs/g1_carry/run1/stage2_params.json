@@ -1,0 +1,53 @@
+{
+  "_meta": {
+    "iter": 2,
+    "stage": "carry_bottle",
+    "resp": 1
+  },
+  "schema": {
+    "w_maintain": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_force": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_lift": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_goal_dist": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_goal_exp": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_upright": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "regex-extracted from params.get default"
+    }
+  },
+  "params": {
+    "w_maintain": 5.0,
+    "w_force": 2.0,
+    "w_lift": 10.0,
+    "w_goal_dist": 5.0,
+    "w_goal_exp": 5.0,
+    "w_upright": 5.0
+  }
+}

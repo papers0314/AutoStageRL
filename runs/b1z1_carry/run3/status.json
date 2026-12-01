@@ -1,0 +1,30 @@
+{
+  "training_seed": "102",
+  "stages": [
+    {
+      "name": "approach_bottle",
+      "met": true,
+      "checkpoint_step": 5000
+    },
+    {
+      "name": "grasp_bottle",
+      "met": true,
+      "checkpoint_step": 11000
+    },
+    {
+      "name": "carry_bottle",
+      "met": true,
+      "checkpoint_step": 14000
+    },
+    {
+      "name": "place_bottle",
+      "met": true,
+      "checkpoint_step": 39000
+    }
+  ],
+  "policy": "policy.pt",
+  "carry_policy": "carry_policy.pt",
+  "layer_param_files": [
+    "layer0_params_iter1.json"
+  ]
+}

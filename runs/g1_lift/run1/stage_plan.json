@@ -1,0 +1,51 @@
+[
+  {
+    "name": "approach",
+    "description": "The robot must walk toward the table and close the distance to within 0.34 meters to successfully trigger the automatic squat.",
+    "mask_arm": true,
+    "progress_variables": [
+      "base_obj_dis"
+    ],
+    "advance_condition": {
+      "metric": "arrived_base_obj_dis",
+      "op": "<",
+      "threshold": 0.34,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "reach_and_grasp",
+    "description": "The robot must extend its arm toward the object and close its gripper to secure a firm hold on the object.",
+    "mask_arm": false,
+    "progress_variables": [
+      "base_obj_dis",
+      "curr_dist",
+      "actions"
+    ],
+    "advance_condition": {
+      "metric": "grasp_rate",
+      "op": ">",
+      "threshold": 0.2,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "lift_object",
+    "description": "The robot must maintain its secure grasp on the object and lift it vertically to the target height.",
+    "mask_arm": false,
+    "progress_variables": [
+      "actions",
+      "cube_z_vel",
+      "curr_dist",
+      "curr_height",
+      "lifted_now",
+      "lifted_object"
+    ],
+    "advance_condition": {
+      "metric": "lifted_rate",
+      "op": ">",
+      "threshold": 0.2,
+      "sustain_readings": 5
+    }
+  }
+]

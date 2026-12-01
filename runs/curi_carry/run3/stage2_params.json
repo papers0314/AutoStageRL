@@ -1,0 +1,53 @@
+{
+  "_meta": {
+    "iter": 2,
+    "stage": "carry",
+    "resp": 1
+  },
+  "schema": {
+    "w_tip": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "auto-extracted from tip (w)"
+    },
+    "w_transport": {
+      "value": 40.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "auto-extracted from transport (w)"
+    },
+    "w_lift": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "auto-extracted from lift (w)"
+    },
+    "w_grasp": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "auto-extracted from grasp (w)"
+    },
+    "temp_curr_dist": {
+      "value": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "description": "auto-extracted from curr_dist (temp)"
+    },
+    "w_reach_lin": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "auto-extracted from reach_lin (w)"
+    }
+  },
+  "params": {
+    "w_tip": 5.0,
+    "w_transport": 40.0,
+    "w_lift": 10.0,
+    "w_grasp": 2.0,
+    "temp_curr_dist": 10.0,
+    "w_reach_lin": 2.0
+  }
+}

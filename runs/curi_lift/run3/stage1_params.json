@@ -1,0 +1,88 @@
+{
+  "_meta": {
+    "iter": 1,
+    "stage": "grasp",
+    "resp": 0
+  },
+  "schema": {
+    "k_dist": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_dist": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "dist_offset": {
+      "value": 0.01,
+      "min": 0.005,
+      "max": 0.5,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_aim": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "action_step_size": {
+      "value": 0.02,
+      "min": 0.01,
+      "max": 1.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_close": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "close_margin": {
+      "value": 0.035,
+      "min": 0.0175,
+      "max": 1.7500000000000002,
+      "description": "regex-extracted from params.get default"
+    },
+    "close_range": {
+      "value": 0.015,
+      "min": 0.0075,
+      "max": 0.75,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_palm": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_force": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "force_norm": {
+      "value": 40.0,
+      "min": 20.0,
+      "max": 2000.0,
+      "description": "regex-extracted from params.get default"
+    }
+  },
+  "params": {
+    "k_dist": 5.0,
+    "w_dist": 10.0,
+    "dist_offset": 0.01,
+    "w_aim": 2.0,
+    "action_step_size": 0.02,
+    "w_close": 10.0,
+    "close_margin": 0.035,
+    "close_range": 0.015,
+    "w_palm": 2.0,
+    "w_force": 10.0,
+    "force_norm": 40.0
+  }
+}

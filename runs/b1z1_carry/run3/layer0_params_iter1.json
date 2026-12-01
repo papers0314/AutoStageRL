@@ -1,0 +1,60 @@
+{
+  "_meta": {
+    "iter": 0,
+    "stage": "approach_bottle",
+    "resp": 0
+  },
+  "schema": {
+    "target_dist": {
+      "value": 0.65,
+      "min": 0.325,
+      "max": 32.5,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_dist": {
+      "value": 30.0,
+      "min": 1.5,
+      "max": 150.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_yaw": {
+      "value": 1.0,
+      "min": 0.5,
+      "max": 50.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "success_dist": {
+      "value": 0.7,
+      "min": 0.35,
+      "max": 35.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_move": {
+      "value": 3.0,
+      "min": 1.5,
+      "max": 150.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_target": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_stop": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "regex-extracted from params.get default"
+    }
+  },
+  "params": {
+    "target_dist": 0.65,
+    "w_dist": 30.0,
+    "w_yaw": 1.0,
+    "success_dist": 0.7,
+    "w_move": 3.0,
+    "w_target": 5.0,
+    "w_stop": 2.0
+  }
+}

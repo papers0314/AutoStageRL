@@ -1,0 +1,4 @@
+task: B1Z1PickMulti
+env_name: b1z1_pickmulti
+description: to perform human task shown in the demonstration video
+human_video: task-level/data/video/lift_demo.mp4

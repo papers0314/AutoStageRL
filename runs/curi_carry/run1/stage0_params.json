@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "iter": 0,
+    "stage": "approach",
+    "resp": 1
+  },
+  "schema": {
+    "w_approach": {
+      "value": 1.5,
+      "min": 0.75,
+      "max": 75.0,
+      "description": "auto-extracted from approach (w)"
+    }
+  },
+  "params": {
+    "w_approach": 1.5
+  }
+}

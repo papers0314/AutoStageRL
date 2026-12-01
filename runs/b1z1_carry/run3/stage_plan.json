@@ -1,0 +1,112 @@
+[
+  {
+    "name": "approach_bottle",
+    "description": "Walk the base up to the start table until the bottle is within arm reach (base_obj_dis about 0.65 m) and stop there, facing the bottle. The arm is held still.",
+    "mask_arm": true,
+    "progress_variables": [
+      "actions",
+      "base_obj_dis",
+      "base_yaw_quat",
+      "commands",
+      "dof_vel",
+      "last_actions",
+      "min_base_obj_dis",
+      "robot_base_pos",
+      "robot_base_vel"
+    ],
+    "advance_condition": {
+      "metric": "arrived_base_obj_dis",
+      "op": "<",
+      "threshold": 0.7,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "grasp_bottle",
+    "description": "Standing at the start table, move the open gripper around the upright bottle and close it so both jaws hold it.",
+    "mask_arm": false,
+    "progress_variables": [
+      "actions",
+      "base_obj_dis",
+      "base_yaw_quat",
+      "closest_dist",
+      "commands",
+      "curr_dist",
+      "dof_vel",
+      "ee_pos",
+      "gripper_force",
+      "last_actions",
+      "min_base_obj_dis",
+      "robot_base_pos",
+      "robot_base_vel"
+    ],
+    "advance_condition": {
+      "metric": "grasp_rate",
+      "op": ">",
+      "threshold": 0.2,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "carry_bottle",
+    "description": "Keep the bottle in the closed gripper, lifted clear of the table, while the environment turns the base right, walks it along -y and turns it back to face the goal table.",
+    "mask_arm": false,
+    "progress_variables": [
+      "actions",
+      "base_obj_dis",
+      "base_yaw_quat",
+      "bottle_up",
+      "carry_height",
+      "closest_dist",
+      "commands",
+      "curr_dist",
+      "dof_vel",
+      "ee_pos",
+      "goal_dist",
+      "gripper_force",
+      "last_actions",
+      "max_carry_height",
+      "min_base_obj_dis",
+      "robot_base_pos",
+      "robot_base_vel"
+    ],
+    "advance_condition": {
+      "metric": "diag_frac_carried_ep",
+      "op": ">",
+      "threshold": 0.25,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "place_bottle",
+    "description": "At the goal table, lower the held bottle onto the goal top, open the gripper and pull the hand back clear of the bottle.",
+    "mask_arm": false,
+    "progress_variables": [
+      "actions",
+      "base_obj_dis",
+      "base_yaw_quat",
+      "bottle_up",
+      "carry_height",
+      "closest_dist",
+      "commands",
+      "curr_dist",
+      "dof_vel",
+      "ee_pos",
+      "goal_dist",
+      "gripper_force",
+      "last_actions",
+      "max_carry_height",
+      "min_base_obj_dis",
+      "on_goal",
+      "placed",
+      "robot_base_pos",
+      "robot_base_vel"
+    ],
+    "advance_condition": {
+      "metric": "placed_rate",
+      "op": ">",
+      "threshold": 0.2,
+      "sustain_readings": 5
+    }
+  }
+]

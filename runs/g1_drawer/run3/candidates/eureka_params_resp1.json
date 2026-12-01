@@ -1,0 +1,46 @@
+{
+  "_meta": {
+    "iter": 2,
+    "stage": "open_drawer",
+    "resp": 1
+  },
+  "schema": {
+    "w_maintain_grasp": {
+      "value": 1.0,
+      "min": 0.5,
+      "max": 50.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_open_progress": {
+      "value": 4.0,
+      "min": 2.0,
+      "max": 200.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_open_vel": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_success": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "max_force": {
+      "value": 15.0,
+      "min": 7.5,
+      "max": 750.0,
+      "description": "regex-extracted from params.get default"
+    }
+  },
+  "params": {
+    "w_maintain_grasp": 1.0,
+    "w_open_progress": 4.0,
+    "w_open_vel": 2.0,
+    "w_success": 10.0,
+    "max_force": 15.0
+  }
+}

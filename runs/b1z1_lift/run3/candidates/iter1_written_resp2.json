@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "iter": 1,
+    "stage": "reach",
+    "resp": 2
+  },
+  "schema": {
+    "w_reach_exp_rate": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "auto-extracted from reach_exp_rate (w)"
+    },
+    "w_reach_dist": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "auto-extracted from reach_dist (w)"
+    }
+  },
+  "params": {
+    "w_reach_exp_rate": 10.0,
+    "w_reach_dist": 2.0
+  }
+}

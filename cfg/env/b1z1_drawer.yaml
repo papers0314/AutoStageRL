@@ -1,0 +1,4 @@
+task: B1Z1Drawer
+env_name: b1z1_drawer
+description: to perform human task shown in the demonstration video
+human_video: task-level/data/video/drawer_demo.mp4

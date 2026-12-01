@@ -1,0 +1,53 @@
+{
+  "_meta": {
+    "iter": 2,
+    "stage": "lift",
+    "resp": 0
+  },
+  "schema": {
+    "w_anti_drop": {
+      "value": 20.0,
+      "min": 10.0,
+      "max": 40.0,
+      "description": "auto-extracted from anti_drop (w)"
+    },
+    "w_sustain": {
+      "value": 50.0,
+      "min": 25.0,
+      "max": 100.0,
+      "description": "auto-extracted from sustain (w)"
+    },
+    "w_success": {
+      "value": 50.0,
+      "min": 25.0,
+      "max": 100.0,
+      "description": "auto-extracted from success (w)"
+    },
+    "w_intermediate": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 10.0,
+      "description": "auto-extracted from intermediate (w)"
+    },
+    "w_vel": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 4.0,
+      "description": "auto-extracted from vel (w)"
+    },
+    "w_height": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 10.0,
+      "description": "auto-extracted from height (w)"
+    }
+  },
+  "params": {
+    "w_anti_drop": 20.0,
+    "w_sustain": 50.0,
+    "w_success": 50.0,
+    "w_intermediate": 5.0,
+    "w_vel": 2.0,
+    "w_height": 5.0
+  }
+}

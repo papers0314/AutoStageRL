@@ -1,0 +1,63 @@
+[
+  {
+    "name": "approach",
+    "description": "The robot must learn to walk towards the table and stop within operable reach of the target object. The arm joints are locked to simplify the initial locomotion learning phase.",
+    "mask_arm": true,
+    "progress_variables": [
+      "base_obj_dis",
+      "min_base_obj_dis"
+    ],
+    "advance_condition": {
+      "metric": "min_base_obj_dis",
+      "op": "<",
+      "threshold": 0.75,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "reach",
+    "description": "With the base capable of reaching the table, the arm is unmasked. The robot must coordinate its stance and arm to bring the gripper tip to the target object.",
+    "mask_arm": false,
+    "progress_variables": [
+      "curr_dist",
+      "closest_dist"
+    ],
+    "advance_condition": {
+      "metric": "closest_dist",
+      "op": "<",
+      "threshold": 0.05,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "grasp",
+    "description": "Once the gripper reliably reaches the object, the robot must learn to output the correct action command to close the gripper and secure a hold on the object.",
+    "mask_arm": false,
+    "progress_variables": [
+      "actions",
+      "curr_dist"
+    ],
+    "advance_condition": {
+      "metric": "grasp_rate",
+      "op": ">",
+      "threshold": 0.3,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "lift",
+    "description": "With the object grasped, the robot must exert upward force to lift it off the table and hold it at the target success height.",
+    "mask_arm": false,
+    "progress_variables": [
+      "curr_height",
+      "highest_object",
+      "lifted_now"
+    ],
+    "advance_condition": {
+      "metric": "lifted_rate",
+      "op": ">",
+      "threshold": 0.1,
+      "sustain_readings": 5
+    }
+  }
+]

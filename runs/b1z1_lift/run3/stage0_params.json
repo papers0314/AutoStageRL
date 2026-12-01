@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "iter": 0,
+    "stage": "approach",
+    "resp": 1
+  },
+  "schema": {
+    "w_success": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "auto-extracted from success (w)"
+    },
+    "temp_base_obj_dis": {
+      "value": 2.0,
+      "min": 2.0,
+      "max": 2.0,
+      "description": "auto-extracted from base_obj_dis (temp)"
+    }
+  },
+  "params": {
+    "w_success": 2.0,
+    "temp_base_obj_dis": 2.0
+  }
+}

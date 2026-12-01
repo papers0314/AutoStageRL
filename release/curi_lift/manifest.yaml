@@ -1,0 +1,246 @@
+# CURI manifest (task-level/envs/curi_pickmulti.py). Same keys and log format as g1d1; the reward
+# signature passes finger_force, the name the env uses. Descriptions are facts only; the numbers
+# Measured on this robot before training.
+name: curi
+description: CURI (Summit-XLS wheeled base, clover torso, two Franka Panda arms with parallel grippers); right arm and gripper used, left arm tucked
+env_preamble: '
+
+  Robot: wheeled mobile base with a torso, a 7-DoF right arm and a 1-DoF parallel gripper; the left arm is held still.
+
+  Start condition each episode: the robot stands approximately 2 meters from a
+
+  0.80-1.00 m high table (object within 0.10 m of the near edge of the table) with the target object on it. Driving
+
+  forward and turning are commanded by the policy. Nothing is pretrained; every skill the task requires,
+
+  including approaching the table, must be produced by your staged training.
+
+  The base stops by itself: driving and turning are switched off once the base is within 1.00 m of the object
+
+  and while the gripper is commanded closed. The base cannot move again while inside 1.00 m, and a full-speed
+
+  approach coasts on to 0.77-0.99 m.
+
+  Arm reach (measured): with the gripper pointing straight down, the arm grasps and lifts the object when it is
+
+  0.77-0.99 m ahead of the base centre. The chest overhangs 0.64 m ahead of the base centre with its underside
+
+  0.98 m above the floor; an object closer than about 0.70 m sits under the chest and cannot be lifted.
+
+  '
+variables:
+  curr_dist: '(N,) 3D distance from the gripper pad centre (between the two fingertip pads, 0.10 m beyond the hand along the finger direction) to the object centre (m)'
+  closest_dist: '(N,) minimum curr_dist reached this episode (m)'
+  curr_height: '(N,) object height above its resting height on the table (m); 0 at reset'
+  highest_object: '(N,) maximum curr_height reached this episode (m)'
+  base_obj_dis: '(N,) horizontal distance from the base centre to the object (meters); below 1.00 driving and turning stop'
+  min_base_obj_dis: '(N,) minimum base_obj_dis reached this episode (m)'
+  lifted_object: '(N,) 1.0 when the object centre is at least lifted_success_threshold (0.35 m) above its resting height and the pad centre is within 0.10 m of it, else 0.0'
+  lifted_now: '(N,) the same lifted test evaluated at the current step, 1.0 or 0.0'
+  ee_pos: '(N,3) gripper pad centre in world frame (m)'
+  ee_orn: '(N,4) hand orientation quaternion [x,y,z,w]; hand +Z points from the wrist toward the fingertips; the two fingers close along hand +Y'
+  ee_forward_dot_cube: '(N,) cosine between hand +X and the direction from the pad centre to the object; hand +X is perpendicular to the fingers, so this is near 0 in a straight-down grasp'
+  ee_palm_dot_down: '(N,) minus the world-z component of hand +Z; 1.0 when the fingers point straight down, 0.0 when horizontal. The arm starts each episode with the fingers pointing down, and every measured lift kept that orientation'
+  base_yaw_quat: '(N,4) base yaw-only quaternion [x,y,z,w]. actions[:, 0:3] are in this frame: rotate (cube_pos - ee_pos) by the inverse of this quaternion before comparing it to those three actions'
+  cube_pos: '(N,3) object centre in world frame (m); the object is a 5 cm cube resting with its centre 0.025 m above the table top'
+  cube_z_vel: '(N,) object vertical velocity (m/s), positive = rising'
+  robot_base_pos: '(N,3) base centre position in world frame (m); robot_base_pos[:, 2] is ~0.0 (the base is planar)'
+  robot_base_vel: '(N,3) base linear velocity in world frame (m/s)'
+  dof_vel: '(N,25) joint velocities: 4 wheels, torso yaw, 2 head, 7 left arm, 2 left fingers, 7 right arm, 2 right fingers'
+  actions: '(N,9) policy output, clamped to [-1,1] as seen by rewards; [0:3]=gripper pad target position change (0.02 m per step, base yaw frame); [3:6]=gripper target orientation change (0.05 rad per step roll/pitch/yaw, base yaw frame); [6]=gripper, SIGN determines physics (>=0 opens, <0 closes), and a hold needs the object between the open fingers first; [7]=forward drive cmd (0.6 m/s at 1.0); [8]=turn cmd (0.6 rad/s at 1.0). Drive and turn are both zeroed when |[7]| <= 0.25 and |[8]| <= 0.58, and are zeroed inside 1.00 m of the object or while [6] < 0'
+  last_actions: '(N,9) previous policy output, same layout as actions'
+  commands: '(N,3) processed base commands [vx, 0, wz]'
+  table_heights: '(N,) world z of the table top (m), 0.80-1.00'
+  finger_force: '(N,) mean contact-force magnitude on the two right fingers (N), counted only while the cube centre is between the jaws and within 1.5 cm of the pad centre along the pad width, so table contact and edge grips read 0; 0 in free air; a centred hold of the cube reads 15-50 N. Holds with the cube more than 2 cm off-centre slip out during the lift'
+  lifted_success_threshold: 'float, success lift height (0.35 m)'
+  lifted_init_threshold: 'float, initial-lift height (0.05 m)'
+  base_object_distance_threshold: 'float, 1.00 m - driving and turning are switched off when base_obj_dis is below it'
+  global_step_counter: 'float, global training step counter'
+metrics:
+  grasp_rate: fraction of all envs with the gripper commanded closed (action < -0.3) and the pad centre within 0.08 m of the object. Includes robots still driving in. Does not require contact force.
+  lifted_rate: SNAPSHOT fraction of envs in the lifted state at the sampled step
+  min_base_obj_dis: mean over envs of min_base_obj_dis (meters). Includes robots still driving in. Arrived robots stop at 0.77-0.99 m, so this mean cannot go below about 0.8.
+  base_obj_dis: mean over envs of base_obj_dis (meters)
+  curr_dist: mean over envs of curr_dist (meters)
+  closest_dist: mean over envs of closest_dist (meters); a grasp needs the pad centre at the object centre (measured scripted grasps closed with curr_dist below 0.01 m)
+  diag_grasp_mean_height: mean curr_height among envs counted in grasp_rate (meters)
+  diag_frac_cube_offtable: fraction of envs whose object is more than 1 cm above its resting height
+  diag_frac_gripper_closed: fraction of envs with the gripper commanded closed
+metric_to_state:
+  min_base_obj_dis:
+    state: base_obj_dis
+    direction: decrease
+  base_obj_dis:
+    state: base_obj_dis
+    direction: decrease
+  closest_dist:
+    state: curr_dist
+    direction: decrease
+  curr_dist:
+    state: curr_dist
+    direction: decrease
+  lifted_rate:
+    state: curr_height
+    direction: increase
+  diag_grasp_mean_height:
+    state: curr_height
+    direction: increase
+  grasp_rate:
+    state: curr_dist
+    direction: decrease
+  diag_frac_cube_offtable:
+    state: curr_height
+    direction: increase
+  diag_frac_gripper_closed:
+    state: curr_dist
+    direction: decrease
+engagement_metrics:
+- diag_frac_gripper_closed
+- grasp_rate
+distance_metrics:
+- base_obj_dis
+- closest_dist
+- curr_dist
+- min_base_obj_dis
+reward_signature:
+- name: curr_dist
+  type: torch.Tensor
+- name: curr_height
+  type: torch.Tensor
+- name: base_obj_dis
+  type: torch.Tensor
+- name: lifted_object
+  type: torch.Tensor
+- name: lifted_now
+  type: torch.Tensor
+- name: highest_object
+  type: torch.Tensor
+- name: ee_pos
+  type: torch.Tensor
+- name: ee_orn
+  type: torch.Tensor
+- name: base_yaw_quat
+  type: torch.Tensor
+- name: cube_pos
+  type: torch.Tensor
+- name: robot_base_pos
+  type: torch.Tensor
+- name: robot_base_vel
+  type: torch.Tensor
+- name: dof_vel
+  type: torch.Tensor
+- name: actions
+  type: torch.Tensor
+- name: last_actions
+  type: torch.Tensor
+- name: commands
+  type: torch.Tensor
+- name: table_heights
+  type: torch.Tensor
+- name: lifted_success_threshold
+  type: float
+- name: lifted_init_threshold
+  type: float
+- name: base_object_distance_threshold
+  type: float
+- name: global_step_counter
+  type: float
+- name: ee_forward_dot_cube
+  type: torch.Tensor
+- name: ee_palm_dot_down
+  type: torch.Tensor
+- name: cube_z_vel
+  type: torch.Tensor
+- name: closest_dist
+  type: torch.Tensor
+- name: min_base_obj_dis
+  type: torch.Tensor
+- name: finger_force
+  type: torch.Tensor
+- name: params
+  type: Dict[str, float]
+reward_signature_text: "def compute_reward_eureka(\n    curr_dist: torch.Tensor, curr_height: torch.Tensor, base_obj_dis: torch.Tensor,\n    lifted_object: torch.Tensor, lifted_now: torch.Tensor, highest_object: torch.Tensor,\n    ee_pos: torch.Tensor, ee_orn: torch.Tensor, base_yaw_quat: torch.Tensor,\n    cube_pos: torch.Tensor, robot_base_pos: torch.Tensor, robot_base_vel: torch.Tensor,\n    dof_vel: torch.Tensor, actions: torch.Tensor, last_actions: torch.Tensor,\n    commands: torch.Tensor, table_heights: torch.Tensor,\n    lifted_success_threshold: float, lifted_init_threshold: float,\n    base_object_distance_threshold: float, global_step_counter: float,\n    ee_forward_dot_cube: torch.Tensor, ee_palm_dot_down: torch.Tensor,\n    cube_z_vel: torch.Tensor,\n    closest_dist: torch.Tensor, min_base_obj_dis: torch.Tensor,\n    finger_force: torch.Tensor,\n    params: Dict[str, float],\n) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:"
+behavior_metric_regex:
+  grasp_rate:
+    pattern: grasp_rate=([0-9.]+)%
+    percent: true
+  lifted_rate:
+    pattern: lifted_rate=([0-9.]+)%
+    percent: true
+  diag_grasp_mean_height:
+    pattern: grasp_h=([0-9.]+)
+    percent: false
+  diag_frac_cube_offtable:
+    pattern: offtable=([0-9.]+)%
+    percent: true
+  diag_frac_gripper_closed:
+    pattern: frac_closed=([0-9.]+)%
+    percent: true
+  min_base_obj_dis:
+    pattern: bdist_min\[mean\]=([0-9.]+)
+    percent: false
+  base_obj_dis:
+    pattern: bdist\[mean\]=([0-9.]+)
+    percent: false
+  curr_dist:
+    pattern: curr_dist\[min/mean/max\]=[0-9.]+/([0-9.]+)/
+    percent: false
+  closest_dist:
+    pattern: closest\[min/mean\]=[0-9.]+/([0-9.]+)
+    percent: false
+action_layout:
+  dim: 9
+  arm_goal:
+  - 0
+  - 6
+  gripper_index: 6
+  gripper_open_when: value >= 0
+  gripper_mock_close_value: -0.5
+  base_cmd:
+    lin_vel: 7
+    ang_vel: 8
+lockable_groups:
+  mask_arm: arm goal deltas zeroed and gripper held open - use for stages that only drive
+obs_summary: 'CURIPickMulti environment (variables documented in stage prompt). Episodes last 150 policy steps of 0.16 s. An episode ends early if the base wanders more than 4 m from the table, the gripper is more than 0.2 m above its target while the base is within 1.00 m of the object, the object falls below the table top, or a lifted object ends up more than 0.10 m from the pad centre. The base cannot fall.'
+gate_model:
+  mock_state:
+    actions_dim: 9
+    last_actions_dim: 9
+    dof_vel_dim: 25
+    commands_dim: 3
+    engaged_jaw_force: 20.0       # centred holds read 15-50 N per finger (closeTarget 0.021, kp 4000)
+    engaged_force_max_dist: 0.05
+    pelvis_height: 0.0            # base root height
+    cube_pos:
+    - 2.0
+    - 0.0
+    - 0.925
+    table_height: 0.9
+    floats:
+      lifted_success_threshold: 0.35
+      lifted_init_threshold: 0.05
+      base_object_distance_threshold: 1.0
+  contact_var: curr_dist
+  contact_dist: 0.05
+  base_entry_dist: 0.89           # median stop of a full-speed approach (93_curi_stop.py)
+  engage_rise: 0.3
+  success_from_threshold:
+  - min_base_obj_dis
+  - base_obj_dis
+  - closest_dist
+  - curr_dist
+  success_from_value:
+    lifted_rate: lifted_success_threshold
+    diag_grasp_mean_height: lifted_success_threshold
+    diag_frac_cube_offtable: lifted_success_threshold
+task_name: CURIPickMulti
+
+condition_bands:
+  # attainable population-mean ranges for advance-condition thresholds
+  # (validator rejects thresholds outside these)
+  curr_dist: {note: "snapshot mean includes robots still driving in. Use closest_dist for reach conditions.", min_threshold: 0.15}
+  closest_dist: {min_threshold: 0.05}
+  min_base_obj_dis: {note: "driving stops inside 1.00 m and a full-speed approach ends at 0.77-0.99 m (median 0.89). The population mean also includes robots still driving in (about 3 s of the 24 s episode), so it floors near 0.95; not yet measured in training.", min_threshold: 1.05}
+  base_obj_dis: {note: "snapshot mean includes robots still driving in; same floor as min_base_obj_dis.", min_threshold: 1.05}
+  lifted_rate: {max_threshold: 0.25}
+  diag_frac_gripper_closed: {max_threshold: 0.9}

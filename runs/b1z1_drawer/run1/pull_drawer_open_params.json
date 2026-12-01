@@ -1,0 +1,89 @@
+{
+  "_meta": {
+    "step": 40000,
+    "stage": "pull_drawer_open",
+    "iteration": 2,
+    "reasoning": "Although the robot successfully pulls the drawer open (opened_rate > 60%), Frame 5 shows it releasing the handle afterward because the open_success_reward is not gated by the grasp. To heavily penalize letting go and force the policy to maintain its grip through the end of the episode, I have significantly increased w_grasp_dist, w_grasp_force, and w_open_progress, which all require the handle to remain securely held."
+  },
+  "schema": {
+    "w_grasp_dist": {
+      "value": 45.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_grasp_force": {
+      "value": 18.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_open_progress": {
+      "value": 150.0,
+      "min": 25.0,
+      "max": 2500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_open_vel": {
+      "value": 15.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_open_success": {
+      "value": 200.0,
+      "min": 50.0,
+      "max": 5000.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "dist_temp": {
+      "value": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "target_force": {
+      "value": 20.0,
+      "min": 10.0,
+      "max": 1000.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "dist_threshold": {
+      "value": 0.05,
+      "min": 0.02,
+      "max": 2.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "force_threshold": {
+      "value": 1.0,
+      "min": 0.5,
+      "max": 50.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "vel_gate_scale": {
+      "value": 20.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "open_gate_scale": {
+      "value": 0.01,
+      "min": 0.01,
+      "max": 1.0,
+      "description": "regex-extracted from params.get default"
+    }
+  },
+  "params": {
+    "w_grasp_dist": 45.0,
+    "w_grasp_force": 18.0,
+    "w_open_progress": 150.0,
+    "w_open_vel": 15.0,
+    "w_open_success": 200.0,
+    "dist_temp": 10.0,
+    "target_force": 20.0,
+    "dist_threshold": 0.05,
+    "force_threshold": 1.0,
+    "vel_gate_scale": 20.0,
+    "open_gate_scale": 0.01
+  }
+}

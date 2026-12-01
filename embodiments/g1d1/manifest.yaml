@@ -1,0 +1,256 @@
+# G1 + Dex1-1 manifest. Derived from b1z1 (identical keys, signature, log format); robot facts replaced, descriptions are facts only.
+name: g1d1
+description: Unitree G1 humanoid (27-DoF, waist roll/pitch locked) + Dex1-1 parallel gripper on right wrist; HOMIE lower-body controller
+env_preamble: '
+
+  Robot: humanoid with a 7-DOF arm and a 1-DOF gripper.
+
+  Start condition each episode: the robot stands approximately 2 meters from a
+
+  table with the target object on it. Nothing is pretrained; every skill the
+
+  task requires, including locomotion, must be produced by your staged training.
+
+  Arm horizontal reach: 0.35-0.45m from the pelvis.
+
+  '
+variables:
+  curr_dist: '(N,) 3D distance from the gripper pad centre (the grasp point between the two jaws) to the object centre (m)'
+  closest_dist: '(N,) minimum curr_dist reached this episode (m)'
+  curr_height: '(N,) object height above its resting height on the table (m); 0 at reset'
+  highest_object: '(N,) maximum curr_height reached this episode (m)'
+  base_obj_dis: '(N,) horizontal distance from pelvis to object (meters); below 0.34 walking stops and the automatic squat starts'
+  min_base_obj_dis: '(N,) minimum base_obj_dis reached this episode (m)'
+  lifted_object: '(N,) 1.0 when the object centre is at least lifted_success_threshold (0.35 m) above its resting height and the pad centre is within 0.10 m of it, else 0.0'
+  lifted_now: '(N,) the same lifted test evaluated at the current step (the env compares it with lifted_object to detect drops), 1.0 or 0.0'
+  ee_pos: '(N,3) gripper pad centre in world frame (m)'
+  ee_orn: '(N,4) gripper orientation quaternion [x,y,z,w]; gripper +X points from the wrist toward the jaw tips; the two jaws close along gripper +Y'
+  ee_forward_dot_cube: '(N,) cosine between gripper +X and the direction from the pad centre to the object'
+  ee_palm_dot_down: '(N,) minus the world-z component of the gripper +Z axis; 1.0 when gripper +Z points straight down, 0.0 when it is horizontal'
+  base_yaw_quat: '(N,4) pelvis yaw-only quaternion [x,y,z,w]. actions[:, 0:3] are in this frame: rotate (cube_pos - ee_pos) by the inverse of this quaternion before comparing it to those three actions'
+  cube_pos: '(N,3) object centre in world frame (m); the object is a 5 cm cube resting with its centre 0.025 m above the table top'
+  cube_z_vel: '(N,) object vertical velocity (m/s), positive = rising'
+  robot_base_pos: '(N,3) pelvis position in world frame (m); robot_base_pos[:, 2] is the measured pelvis height above the ground, ~0.74 m standing'
+  robot_base_vel: '(N,3) pelvis linear velocity in world frame (m/s)'
+  dof_vel: '(N,29) joint velocities (27 body joints + 2 gripper jaws)'
+  actions: '(N,10) policy output, clamped to [-1,1] as seen by rewards; [0:3]=gripper target position change (0.02 m per step, pelvis yaw frame); [3:6]=ignored (gripper orientation held fixed); [6]=gripper, SIGN determines physics (>=0 opens, <0 closes), and a hold needs the object between the open jaws first; [7]=forward walk cmd; [8]=turn cmd; [9]=unused (the pelvis height is fully automatic)'
+  last_actions: '(N,10) previous policy output, same layout as actions'
+  commands: '(N,4) processed commands [vx, vy, wz, pelvis height]'
+  table_heights: '(N,) world z of the table top (m), 0.30-0.65'
+  gripper_force: '(N,) mean contact force on the two gripper jaws (N), counted only while the object is between the jaws; 0 in free air or when touching anything else; a real hold reads about 6 N'
+  lifted_success_threshold: 'float, success lift height (0.35 m)'
+  lifted_init_threshold: 'float, initial-lift height (0.05 m)'
+  base_object_distance_threshold: 'float, 0.34 m - walking and turning are switched off when base_obj_dis is below it'
+  global_step_counter: 'float, global training step counter'
+metrics:
+  grasp_rate: fraction of all envs with the gripper closed, the object centre between the jaws, and more than 2 N on each jaw. Includes robots still walking in. Scripted in-jaw peaked near 0.36, and this metric is stricter, so a '>' advance threshold above 0.30 does not fire.
+  lifted_rate: fraction of envs in the lifted state at the sampled step
+  min_base_obj_dis: mean over envs of min_base_obj_dis (meters). Includes robots still walking in, so a converged walk floors near 0.45 m and cannot certify the 0.34 m squat stop.
+  arrived_base_obj_dis: mean base_obj_dis (meters) among envs already inside 0.55 m. This is the stop distance of robots that have come in. Use a '<' threshold of 0.34 (the scaffold walk-stop / auto-squat distance). Population-mean min_base_obj_dis cannot reach 0.34.
+  base_obj_dis: mean over envs of base_obj_dis (meters)
+  curr_dist: mean over envs of curr_dist (meters)
+  closest_dist: mean over envs of closest_dist (meters); measured - a grasp needs the pad centre within ~0.045 m of the object centre (jaw box), so a reach stage that ends with the gripper farther than ~0.05 m leaves the grasp stage nothing to close on
+  diag_grasp_mean_height: mean curr_height among envs counted in grasp_rate (meters)
+  diag_frac_cube_offtable: fraction of envs whose object is more than 1 cm above its resting height
+  diag_frac_gripper_closed: fraction of envs with the gripper commanded closed
+  pelvis_height: mean pelvis height above the ground (meters); approximately 0.74 standing, lower while squatting
+metric_to_state:
+  min_base_obj_dis:
+    state: base_obj_dis
+    direction: decrease
+  arrived_base_obj_dis:
+    state: base_obj_dis
+    direction: decrease
+  base_obj_dis:
+    state: base_obj_dis
+    direction: decrease
+  closest_dist:
+    state: curr_dist
+    direction: decrease
+  curr_dist:
+    state: curr_dist
+    direction: decrease
+  lifted_rate:
+    state: curr_height
+    direction: increase
+  diag_grasp_mean_height:
+    state: curr_height
+    direction: increase
+  grasp_rate:
+    state: curr_dist
+    direction: decrease
+  diag_frac_cube_offtable:
+    state: curr_height
+    direction: increase
+  diag_frac_gripper_closed:
+    state: curr_dist
+    direction: decrease
+engagement_metrics:
+- diag_frac_gripper_closed
+- grasp_rate
+distance_metrics:
+- base_obj_dis
+- closest_dist
+- curr_dist
+- min_base_obj_dis
+- arrived_base_obj_dis
+reward_signature:
+- name: curr_dist
+  type: torch.Tensor
+- name: curr_height
+  type: torch.Tensor
+- name: base_obj_dis
+  type: torch.Tensor
+- name: lifted_object
+  type: torch.Tensor
+- name: lifted_now
+  type: torch.Tensor
+- name: highest_object
+  type: torch.Tensor
+- name: ee_pos
+  type: torch.Tensor
+- name: ee_orn
+  type: torch.Tensor
+- name: base_yaw_quat
+  type: torch.Tensor
+- name: cube_pos
+  type: torch.Tensor
+- name: robot_base_pos
+  type: torch.Tensor
+- name: robot_base_vel
+  type: torch.Tensor
+- name: dof_vel
+  type: torch.Tensor
+- name: actions
+  type: torch.Tensor
+- name: last_actions
+  type: torch.Tensor
+- name: commands
+  type: torch.Tensor
+- name: table_heights
+  type: torch.Tensor
+- name: lifted_success_threshold
+  type: float
+- name: lifted_init_threshold
+  type: float
+- name: base_object_distance_threshold
+  type: float
+- name: global_step_counter
+  type: float
+- name: ee_forward_dot_cube
+  type: torch.Tensor
+- name: ee_palm_dot_down
+  type: torch.Tensor
+- name: cube_z_vel
+  type: torch.Tensor
+- name: closest_dist
+  type: torch.Tensor
+- name: min_base_obj_dis
+  type: torch.Tensor
+- name: gripper_force
+  type: torch.Tensor
+- name: params
+  type: Dict[str, float]
+reward_signature_text: "def compute_reward_eureka(\n    curr_dist: torch.Tensor, curr_height: torch.Tensor, base_obj_dis: torch.Tensor,\n    lifted_object: torch.Tensor, lifted_now: torch.Tensor, highest_object: torch.Tensor,\n    ee_pos: torch.Tensor, ee_orn: torch.Tensor, base_yaw_quat: torch.Tensor,\n    cube_pos: torch.Tensor, robot_base_pos: torch.Tensor, robot_base_vel: torch.Tensor,\n    dof_vel: torch.Tensor, actions: torch.Tensor, last_actions: torch.Tensor,\n    commands: torch.Tensor, table_heights: torch.Tensor,\n    lifted_success_threshold: float, lifted_init_threshold: float,\n    base_object_distance_threshold: float, global_step_counter: float,\n    ee_forward_dot_cube: torch.Tensor, ee_palm_dot_down: torch.Tensor,\n    cube_z_vel: torch.Tensor,\n    closest_dist: torch.Tensor, min_base_obj_dis: torch.Tensor,\n    gripper_force: torch.Tensor,\n    params: Dict[str, float],\n) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:"
+behavior_metric_regex:
+  grasp_rate:
+    pattern: grasp_rate=([0-9.]+)%
+    percent: true
+  lifted_rate:
+    pattern: lifted_rate=([0-9.]+)%
+    percent: true
+  diag_grasp_mean_height:
+    pattern: grasp_h=([0-9.]+)
+    percent: false
+  diag_frac_cube_offtable:
+    pattern: offtable=([0-9.]+)%
+    percent: true
+  diag_frac_gripper_closed:
+    pattern: frac_closed=([0-9.]+)%
+    percent: true
+  pelvis_height:
+    pattern: pelvis\[mean\]=([0-9.]+)
+    percent: false
+  min_base_obj_dis:
+    pattern: bdist_min\[mean\]=([0-9.]+)
+    percent: false
+  arrived_base_obj_dis:
+    pattern: arrived\[mean\]=([0-9.]+)
+    percent: false
+  base_obj_dis:
+    pattern: bdist\[mean\]=([0-9.]+)
+    percent: false
+  curr_dist:
+    pattern: curr_dist\[min/mean/max\]=[0-9.]+/([0-9.]+)/
+    percent: false
+  closest_dist:
+    pattern: closest\[min/mean\]=[0-9.]+/([0-9.]+)
+    percent: false
+action_layout:
+  dim: 10
+  arm_goal:
+  - 0
+  - 6
+  gripper_index: 6
+  gripper_open_when: value >= 0
+  gripper_mock_close_value: -0.5
+  base_cmd:
+    lin_vel: 7
+    ang_vel: 8
+    height: 9
+lockable_groups:
+  mask_arm: arm joints and gripper held; arm goal deltas zeroed; pelvis height held (squat action ignored) - use for stages that only walk
+obs_summary: 'G1D1PickMulti environment (variables documented in stage prompt). Episodes last 150 policy steps of 0.16 s. An episode ends early if the robot falls (tilt, torso contact, or pelvis below 0.15 m), wanders more than 4 m from the table, the gripper is more than 0.2 m above its target while the pelvis is within 0.34 m of the object, the object falls below the table top, or a lifted object is dropped.'
+gate_model:
+  mock_state:
+    actions_dim: 10
+    last_actions_dim: 10
+    dof_vel_dim: 29
+    commands_dim: 4
+    engaged_jaw_force: 6.0        # a real Dex1 hold reads at least about 6 N per jaw
+    engaged_finger_force: 6.0     # alias; prefer engaged_jaw_force (URDF still names jaw links "finger")
+    engaged_force_max_dist: 0.07  # gripper closed at the object (reach stage ends < 0.06)
+    pelvis_height: 0.74           # mock robot stands by default (was 0.0)
+    commanded_height: 0.74
+    cube_pos:
+    - 2.0
+    - 0.0
+    - 0.525
+    table_height: 0.5
+    floats:
+      lifted_success_threshold: 0.35
+      lifted_init_threshold: 0.05
+      base_object_distance_threshold: 0.34
+  contact_var: curr_dist
+  contact_dist: 0.05
+  base_entry_dist: 0.34
+  engage_rise: 0.3
+  success_from_threshold:
+  - min_base_obj_dis
+  - arrived_base_obj_dis
+  - base_obj_dis
+  - closest_dist
+  - curr_dist
+  success_from_value:
+    lifted_rate: lifted_success_threshold
+    diag_grasp_mean_height: lifted_success_threshold
+    diag_frac_cube_offtable: lifted_success_threshold
+task_name: G1D1PickMulti
+
+condition_bands:
+  # attainable population-mean ranges for advance-condition thresholds
+  # (from measured runs; validator rejects thresholds outside these)
+  curr_dist: {note: "snapshot mean includes walk-in slice; floor ~0.15. Use closest_dist for reach conditions.", min_threshold: 0.15}
+  closest_dist: {min_threshold: 0.05}
+  min_base_obj_dis: {note: "population mean includes robots still walking in and floors near 0.45 even after a 0.34 m stop. Do not use a '<' threshold below 0.50. Certify the squat stop with arrived_base_obj_dis < 0.34.", min_threshold: 0.50}
+  base_obj_dis: {note: "snapshot mean includes robots still walking in; same floor as min_base_obj_dis. Use arrived_base_obj_dis for the 0.34 m squat stop.", min_threshold: 0.50}
+  arrived_base_obj_dis: {note: "near-table mean (envs with base_obj_dis < 0.55 m). Threshold 0.34 is the scaffold walk-stop and auto-squat distance.", min_threshold: 0.30}
+  grasp_rate: {note: "fraction of every env, including robots still walking in. Scripted in-jaw peaked near 0.36 and this metric also requires >2 N on each jaw of the right gripper, so it reads lower. A '>' threshold above 0.30 does not fire. Certify a hand-at-cube goal with closest_dist.", max_threshold: 0.30}
+  lifted_rate: {max_threshold: 0.25}
+  diag_frac_gripper_closed: {max_threshold: 0.9}
+scaffold_stop_gate:
+  metric: arrived_base_obj_dis
+  success_dist: 0.34
+  premature_dist: 0.50
+  entry_dist: 2.0
+  min_late_fraction: 0.15

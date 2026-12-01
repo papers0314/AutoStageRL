@@ -1,0 +1,60 @@
+{
+  "_meta": {
+    "iter": 0,
+    "stage": "approach",
+    "resp": 0
+  },
+  "schema": {
+    "temp_dist_error_2": {
+      "value": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "description": "auto-extracted from dist_error (temp)"
+    },
+    "w_success_align": {
+      "value": 3.0,
+      "min": 1.5,
+      "max": 150.0,
+      "description": "auto-extracted from success_align (w)"
+    },
+    "temp_dist_error": {
+      "value": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "description": "auto-extracted from dist_error (temp)"
+    },
+    "w_success_dist": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "auto-extracted from success_dist (w)"
+    },
+    "w_w": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "auto-extracted from w (w)"
+    },
+    "w_z": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "auto-extracted from z (w)"
+    },
+    "w_dist_penalty": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "auto-extracted from dist_penalty (w)"
+    }
+  },
+  "params": {
+    "temp_dist_error_2": 10.0,
+    "w_success_align": 3.0,
+    "temp_dist_error": 10.0,
+    "w_success_dist": 2.0,
+    "w_w": 2.0,
+    "w_z": 2.0,
+    "w_dist_penalty": 2.0
+  }
+}

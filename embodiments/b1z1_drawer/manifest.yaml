@@ -1,0 +1,174 @@
+# B1Z1, paper task 2 (drawer pull). Same robot facts and keys as b1z1; the object is the Sektion
+# cabinet's top-drawer handle (task-level/envs/drawer_common.py). Descriptions are facts only.
+name: b1z1_drawer
+description: Unitree B1 quadruped + Z1 6-DoF arm + 1-DoF gripper (Human2Quad); Sektion cabinet top drawer
+env_preamble: '
+
+  Robot: quadruped base with a 6-DOF arm and a 1-DOF gripper.
+
+  Start condition each episode: the robot stands approximately 1.7 meters from a
+
+  cabinet whose closed top drawer has a horizontal handle bar 0.70 m above the floor.
+
+  Nothing is pretrained; every skill the task requires, including locomotion, must be
+
+  produced by your staged training.
+
+  Arm horizontal reach: 0.55-0.9m from the base.
+
+  '
+variables:
+  curr_dist: '(N,) 3D distance from the gripper pinch point (between the jaws) to the handle grasp point (m); about 0.02 m during a real hold; the handle grasp point moves with the drawer'
+  closest_dist: '(N,) minimum curr_dist reached this episode (m)'
+  base_obj_dis: '(N,) horizontal distance from the arm base (front of the body) to the handle grasp point (meters)'
+  min_base_obj_dis: '(N,) minimum base_obj_dis reached this episode (m)'
+  ee_pos: '(N,3) gripper pinch point in world frame (m)'
+  ee_orn: '(N,4) gripper orientation quaternion [x,y,z,w]; the jaws close along gripper +Z'
+  base_yaw_quat: '(N,4) base yaw quaternion [x,y,z,w]'
+  handle_pos: '(N,3) handle grasp point in world frame (m); 0.70 m above the floor; it moves toward the robot as the drawer opens'
+  robot_base_pos: '(N,3) base position in world frame'
+  robot_base_vel: '(N,3) base linear velocity'
+  dof_vel: '(N,19) joint velocities'
+  actions: '(N,9) policy output, clamped to [-1,1] as seen by rewards; [0:3]=gripper goal position change (0.02 m per step, base frame); [3:6]=gripper goal orientation change (roll/pitch/yaw, 0.06 rad per step); episodes start with the jaws closing vertically; [6]=gripper, SIGN determines physics (>=0 opens, <0 closes), magnitude does not; [7]=base lin vel cmd, [8]=base ang vel cmd'
+  last_actions: '(N,9) previous policy output'
+  commands: '(N,3) processed velocity commands [vx, vy, wz]'
+  gripper_force: '(N,) mean contact force on the two gripper jaws (N), counted only while the pinch point is within 0.04 m of the handle grasp point; 0 in free air or when touching anything else; a real hold on the handle reads 20-40 N'
+  drawer_open: '(N,) how far the top drawer is pulled out (m); 0 closed, 0.40 fully open'
+  max_drawer_open: '(N,) maximum drawer_open reached this episode (m)'
+  drawer_vel: '(N,) drawer opening speed (m/s), positive = opening'
+  drawer_opened: '(N,) 1.0 while the drawer is at least open_success_threshold (0.10 m) open AND held (gripper closed, pinch point within 0.04 m of the handle grasp point, more than 1 N on each jaw), else 0.0'
+  jaw_axis_up: '(N,) absolute world-z component of the jaw closing axis; 1.0 when the jaws close vertically'
+  open_success_threshold: 'float, success opening (0.10 m)'
+  base_object_distance_threshold: 'float, 0.6 m'
+  global_step_counter: 'float, global training step counter'
+metrics:
+  grasp_rate: fraction of all envs holding the handle (gripper closed, pinch point within 0.04 m of the handle grasp point, more than 1 N on each jaw). Includes robots still walking in.
+  opened_rate: fraction of all envs whose drawer is at least 0.10 m open while held, at the sampled step. Includes robots still walking in.
+  diag_frac_opened_ep: fraction of envs that have reached opened (0.10 m open while held) at least once this episode
+  diag_held_open: mean drawer_open (meters) among envs counted in grasp_rate; 0 when none hold
+  diag_drawer_open: mean drawer_open over all envs (meters), held or not
+  diag_frac_drawer_moved: fraction of envs whose drawer is more than 2 cm open, held or not
+  min_base_obj_dis: minimum arm-base-to-handle horizontal distance reached this episode (meters)
+  arrived_base_obj_dis: mean base_obj_dis (meters) among envs already inside 0.85 m
+  base_obj_dis: current arm-base-to-handle horizontal distance (meters)
+  curr_dist: current pinch-point-to-handle distance (meters)
+  closest_dist: minimum pinch-point-to-handle distance reached this episode (meters); a hold reads about 0.02
+  diag_frac_gripper_closed: fraction of envs commanding the gripper closed
+metric_to_state:
+  min_base_obj_dis: {state: base_obj_dis, direction: decrease}
+  arrived_base_obj_dis: {state: base_obj_dis, direction: decrease}
+  base_obj_dis: {state: base_obj_dis, direction: decrease}
+  closest_dist: {state: curr_dist, direction: decrease}
+  curr_dist: {state: curr_dist, direction: decrease}
+  grasp_rate: {state: curr_dist, direction: decrease}
+  diag_frac_gripper_closed: {state: curr_dist, direction: decrease}
+  opened_rate: {state: drawer_open, direction: increase}
+  diag_frac_opened_ep: {state: drawer_open, direction: increase}
+  diag_held_open: {state: drawer_open, direction: increase}
+  diag_drawer_open: {state: drawer_open, direction: increase}
+  diag_frac_drawer_moved: {state: drawer_open, direction: increase}
+engagement_metrics:
+- diag_frac_gripper_closed
+- grasp_rate
+distance_metrics:
+- base_obj_dis
+- closest_dist
+- curr_dist
+- min_base_obj_dis
+- arrived_base_obj_dis
+reward_signature:
+- {name: curr_dist, type: torch.Tensor}
+- {name: closest_dist, type: torch.Tensor}
+- {name: base_obj_dis, type: torch.Tensor}
+- {name: min_base_obj_dis, type: torch.Tensor}
+- {name: ee_pos, type: torch.Tensor}
+- {name: ee_orn, type: torch.Tensor}
+- {name: base_yaw_quat, type: torch.Tensor}
+- {name: handle_pos, type: torch.Tensor}
+- {name: robot_base_pos, type: torch.Tensor}
+- {name: robot_base_vel, type: torch.Tensor}
+- {name: dof_vel, type: torch.Tensor}
+- {name: actions, type: torch.Tensor}
+- {name: last_actions, type: torch.Tensor}
+- {name: commands, type: torch.Tensor}
+- {name: gripper_force, type: torch.Tensor}
+- {name: drawer_open, type: torch.Tensor}
+- {name: max_drawer_open, type: torch.Tensor}
+- {name: drawer_vel, type: torch.Tensor}
+- {name: drawer_opened, type: torch.Tensor}
+- {name: jaw_axis_up, type: torch.Tensor}
+- {name: open_success_threshold, type: float}
+- {name: base_object_distance_threshold, type: float}
+- {name: global_step_counter, type: float}
+- {name: params, type: 'Dict[str, float]'}
+reward_signature_text: "def compute_reward_eureka(\n    curr_dist: torch.Tensor, closest_dist: torch.Tensor,\n    base_obj_dis: torch.Tensor, min_base_obj_dis: torch.Tensor,\n    ee_pos: torch.Tensor, ee_orn: torch.Tensor, base_yaw_quat: torch.Tensor,\n    handle_pos: torch.Tensor, robot_base_pos: torch.Tensor, robot_base_vel: torch.Tensor,\n    dof_vel: torch.Tensor, actions: torch.Tensor, last_actions: torch.Tensor,\n    commands: torch.Tensor, gripper_force: torch.Tensor,\n    drawer_open: torch.Tensor, max_drawer_open: torch.Tensor, drawer_vel: torch.Tensor,\n    drawer_opened: torch.Tensor, jaw_axis_up: torch.Tensor,\n    open_success_threshold: float, base_object_distance_threshold: float,\n    global_step_counter: float,\n    params: Dict[str, float],\n) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:"
+behavior_metric_regex:
+  grasp_rate: {pattern: 'grasp_rate=([0-9.]+)%', percent: true}
+  opened_rate: {pattern: 'opened_rate=([0-9.]+)%', percent: true}
+  diag_frac_opened_ep: {pattern: 'opened_ep=([0-9.]+)%', percent: true}
+  diag_held_open: {pattern: 'held_open=([0-9.]+)', percent: false}
+  diag_drawer_open: {pattern: 'drawer\[mean/max\]=([0-9.]+)/', percent: false}
+  diag_frac_drawer_moved: {pattern: 'moved=([0-9.]+)%', percent: true}
+  diag_frac_gripper_closed: {pattern: 'frac_closed=([0-9.]+)%', percent: true}
+  min_base_obj_dis: {pattern: 'bdist_min\[mean\]=([0-9.]+)', percent: false}
+  arrived_base_obj_dis: {pattern: 'arrived\[mean\]=([0-9.]+)', percent: false}
+  base_obj_dis: {pattern: 'bdist\[mean\]=([0-9.]+)', percent: false}
+  curr_dist: {pattern: 'curr_dist\[min/mean/max\]=[0-9.]+/([0-9.]+)/', percent: false}
+  closest_dist: {pattern: 'closest\[min/mean\]=[0-9.]+/([0-9.]+)', percent: false}
+action_layout:
+  dim: 9
+  arm_goal: [0, 6]
+  gripper_index: 6
+  gripper_open_when: value >= 0
+  gripper_mock_close_value: -0.5
+  base_cmd: {lin_vel: 7, ang_vel: 8}
+lockable_groups:
+  mask_arm: arm joints and gripper held; arm goal deltas zeroed
+obs_summary: B1Z1Drawer environment (variables documented in stage prompt)
+gate_model:
+  mock_state:
+    actions_dim: 9
+    last_actions_dim: 9
+    dof_vel_dim: 19
+    commands_dim: 3
+    engaged_jaw_force: 25.0       # B1Z1 jaws read 20-40 N on the handle
+    engaged_force_max_dist: 0.04  # = heldDist
+    cube_pos: [2.0, 0.0, 0.70]    # handle grasp point (mocked under object_var)
+    table_height: 0.0
+    floats:
+      open_success_threshold: 0.10
+      base_object_distance_threshold: 0.6
+  object_var: handle_pos
+  object_noun: handle
+  state_defaults: {drawer_open: 0.0, drawer_vel: 0.0, jaw_axis_up: 1.0}
+  banked: {max_drawer_open: drawer_open}
+  success_flag: {var: drawer_opened, source: drawer_open, threshold: open_success_threshold, needs_hold: true}
+  grasp_owner_metrics: [opened_rate, diag_frac_opened_ep, diag_held_open, diag_drawer_open, diag_frac_drawer_moved]
+  lift_gate_metrics: []
+  initial_values:                 # 53_drawer_initials: episode start, 64 envs
+    base_obj_dis: 1.38
+    curr_dist: 1.12
+    drawer_open: 0.0
+    open_success_threshold: 0.10
+  contact_var: curr_dist
+  contact_dist: 0.025
+  base_entry_dist: 0.60
+  engage_rise: 0.3
+  success_from_threshold: [min_base_obj_dis, arrived_base_obj_dis, base_obj_dis, closest_dist, curr_dist]
+  success_from_value:
+    opened_rate: open_success_threshold
+    diag_frac_opened_ep: open_success_threshold
+    diag_held_open: open_success_threshold
+    diag_drawer_open: open_success_threshold
+    diag_frac_drawer_moved: open_success_threshold
+task_name: B1Z1Drawer
+train_flags_off: [stop_pick]      # a closed gripper froze the base while the arm stalled ~0.50 m out
+
+condition_bands:
+  curr_dist: {note: "snapshot mean includes the walk-in slice. Use closest_dist for reach conditions.", min_threshold: 0.15}
+  closest_dist: {note: "a real hold reads about 0.02-0.025", min_threshold: 0.035}
+  grasp_rate: {note: "fraction of every env, including robots still walking in.", max_threshold: 0.50}
+  opened_rate: {note: "fraction of every env, including robots still walking in.", max_threshold: 0.40}
+  diag_frac_opened_ep: {max_threshold: 0.60}
+  diag_held_open: {max_threshold: 0.20}
+  diag_frac_gripper_closed: {max_threshold: 0.9}

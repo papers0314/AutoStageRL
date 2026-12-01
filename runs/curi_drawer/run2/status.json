@@ -1,0 +1,21 @@
+{
+  "training_seed": "101",
+  "stages": [
+    {
+      "name": "approach",
+      "met": true,
+      "checkpoint_step": 4500
+    },
+    {
+      "name": "reach_and_grasp",
+      "met": true,
+      "checkpoint_step": 13000
+    },
+    {
+      "name": "open_drawer",
+      "met": true,
+      "checkpoint_step": 36000
+    }
+  ],
+  "policy": "policy.pt"
+}

@@ -1,0 +1,112 @@
+[
+  {
+    "name": "approach_bottle",
+    "description": "The robot must walk toward the first table and stop in a stable position near the bottle.",
+    "mask_arm": true,
+    "progress_variables": [
+      "actions",
+      "base_obj_dis",
+      "base_yaw_quat",
+      "commands",
+      "dof_vel",
+      "last_actions",
+      "min_base_obj_dis",
+      "robot_base_pos",
+      "robot_base_vel"
+    ],
+    "advance_condition": {
+      "metric": "arrived_base_obj_dis",
+      "op": "<",
+      "threshold": 0.4,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "grasp_bottle",
+    "description": "The robot must reach out and securely grasp the upright bottle using its gripper.",
+    "mask_arm": false,
+    "progress_variables": [
+      "actions",
+      "base_obj_dis",
+      "base_yaw_quat",
+      "closest_dist",
+      "commands",
+      "curr_dist",
+      "dof_vel",
+      "ee_pos",
+      "gripper_force",
+      "last_actions",
+      "min_base_obj_dis",
+      "robot_base_pos",
+      "robot_base_vel"
+    ],
+    "advance_condition": {
+      "metric": "grasp_rate",
+      "op": ">",
+      "threshold": 0.2,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "carry_bottle",
+    "description": "The robot must lift the bottle, maintain a secure grasp, walk to the second table, and bring the bottle close to the goal location.",
+    "mask_arm": false,
+    "progress_variables": [
+      "actions",
+      "base_obj_dis",
+      "base_yaw_quat",
+      "bottle_up",
+      "carry_height",
+      "closest_dist",
+      "commands",
+      "curr_dist",
+      "dof_vel",
+      "ee_pos",
+      "goal_dist",
+      "gripper_force",
+      "last_actions",
+      "max_carry_height",
+      "min_base_obj_dis",
+      "robot_base_pos",
+      "robot_base_vel"
+    ],
+    "advance_condition": {
+      "metric": "diag_frac_carried_ep",
+      "op": ">",
+      "threshold": 0.25,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "place_bottle",
+    "description": "The robot must place the bottle upright on the goal table, release its grasp, and move the gripper clear.",
+    "mask_arm": false,
+    "progress_variables": [
+      "actions",
+      "base_obj_dis",
+      "base_yaw_quat",
+      "bottle_up",
+      "carry_height",
+      "closest_dist",
+      "commands",
+      "curr_dist",
+      "dof_vel",
+      "ee_pos",
+      "goal_dist",
+      "gripper_force",
+      "last_actions",
+      "max_carry_height",
+      "min_base_obj_dis",
+      "on_goal",
+      "placed",
+      "robot_base_pos",
+      "robot_base_vel"
+    ],
+    "advance_condition": {
+      "metric": "placed_rate",
+      "op": ">",
+      "threshold": 0.2,
+      "sustain_readings": 5
+    }
+  }
+]

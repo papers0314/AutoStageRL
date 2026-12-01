@@ -1,0 +1,49 @@
+[
+  {
+    "name": "approach",
+    "description": "Navigate the robot base to within arm's reach of the object on the table.",
+    "mask_arm": true,
+    "progress_variables": [
+      "base_obj_dis",
+      "min_base_obj_dis"
+    ],
+    "advance_condition": {
+      "metric": "min_base_obj_dis",
+      "op": "<=",
+      "threshold": 0.65,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "reach",
+    "description": "Move the gripper tip to the object.",
+    "mask_arm": false,
+    "progress_variables": [
+      "curr_dist",
+      "closest_dist"
+    ],
+    "advance_condition": {
+      "metric": "closest_dist",
+      "op": "<=",
+      "threshold": 0.05,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "grasp_and_lift",
+    "description": "Close the gripper to secure the object and lift it to the success height.",
+    "mask_arm": false,
+    "progress_variables": [
+      "actions",
+      "curr_height",
+      "highest_object",
+      "lifted_now"
+    ],
+    "advance_condition": {
+      "metric": "lifted_rate",
+      "op": ">=",
+      "threshold": 0.15,
+      "sustain_readings": 5
+    }
+  }
+]

@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "iter": 0,
+    "stage": "approach",
+    "resp": 0
+  },
+  "schema": {
+    "approach_target_dist": {
+      "value": 0.47,
+      "min": 0.235,
+      "max": 23.5,
+      "description": "regex-extracted from params.get default"
+    },
+    "approach_w_dense": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "approach_scale": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "approach_w_linear": {
+      "value": 0.5,
+      "min": 0.25,
+      "max": 25.0,
+      "description": "regex-extracted from params.get default"
+    }
+  },
+  "params": {
+    "approach_target_dist": 0.47,
+    "approach_w_dense": 2.0,
+    "approach_scale": 2.0,
+    "approach_w_linear": 0.5
+  }
+}

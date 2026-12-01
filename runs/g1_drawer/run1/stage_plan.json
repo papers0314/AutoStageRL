@@ -1,0 +1,51 @@
+[
+  {
+    "name": "approach_cabinet",
+    "description": "Walk forward to approach the cabinet and stop at a proper distance for reaching the top drawer.",
+    "mask_arm": true,
+    "progress_variables": [
+      "base_obj_dis",
+      "actions"
+    ],
+    "advance_condition": {
+      "metric": "arrived_base_obj_dis",
+      "op": "<",
+      "threshold": 0.48,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "grasp_handle",
+    "description": "Reach the arm towards the drawer handle and firmly close the gripper around it.",
+    "mask_arm": false,
+    "progress_variables": [
+      "curr_dist",
+      "actions",
+      "gripper_force"
+    ],
+    "advance_condition": {
+      "metric": "grasp_rate",
+      "op": ">",
+      "threshold": 0.3,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "open_drawer",
+    "description": "Maintain the grasp on the handle and pull backward to open the drawer to the success threshold.",
+    "mask_arm": false,
+    "progress_variables": [
+      "drawer_open",
+      "drawer_opened",
+      "actions",
+      "curr_dist",
+      "gripper_force"
+    ],
+    "advance_condition": {
+      "metric": "opened_rate",
+      "op": ">",
+      "threshold": 0.3,
+      "sustain_readings": 5
+    }
+  }
+]

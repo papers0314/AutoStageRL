@@ -1,0 +1,63 @@
+[
+  {
+    "name": "approach_and_reach",
+    "description": "The robot must navigate its base towards the cabinet and extend its arm to successfully position the open gripper's pinch point very close to the handle grasp point.",
+    "mask_arm": false,
+    "progress_variables": [
+      "base_obj_dis",
+      "base_yaw_quat",
+      "robot_base_vel",
+      "curr_dist",
+      "closest_dist",
+      "ee_pos",
+      "ee_orn",
+      "handle_pos",
+      "jaw_axis_up",
+      "actions"
+    ],
+    "advance_condition": {
+      "metric": "closest_dist",
+      "op": "<",
+      "threshold": 0.05,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "grasp_handle",
+    "description": "While keeping the gripper aligned at the handle, the robot must close its jaws to establish a firm, high-force hold on the handle grasp point.",
+    "mask_arm": false,
+    "progress_variables": [
+      "curr_dist",
+      "gripper_force",
+      "jaw_axis_up",
+      "actions"
+    ],
+    "advance_condition": {
+      "metric": "grasp_rate",
+      "op": ">",
+      "threshold": 0.3,
+      "sustain_readings": 5
+    }
+  },
+  {
+    "name": "pull_drawer_open",
+    "description": "While maintaining a secure hold on the handle, the robot must coordinate its arm and base to pull the drawer backwards until it reaches the target opening distance.",
+    "mask_arm": false,
+    "progress_variables": [
+      "drawer_open",
+      "drawer_opened",
+      "drawer_vel",
+      "curr_dist",
+      "gripper_force",
+      "base_obj_dis",
+      "robot_base_vel",
+      "actions"
+    ],
+    "advance_condition": {
+      "metric": "opened_rate",
+      "op": ">",
+      "threshold": 0.3,
+      "sustain_readings": 10
+    }
+  }
+]

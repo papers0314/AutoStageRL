@@ -1,0 +1,4 @@
+task: B1Z1Carry
+env_name: b1z1_carry
+description: to perform human task shown in the demonstration video
+human_video: task-level/data/video/carry_demo.mp4

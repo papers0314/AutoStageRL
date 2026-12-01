@@ -1,0 +1,74 @@
+{
+  "_meta": {
+    "iter": 1,
+    "stage": "grasp_bottle",
+    "resp": 0
+  },
+  "schema": {
+    "w_reach": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "reach_temp": {
+      "value": 5.0,
+      "min": 5.0,
+      "max": 5.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "action_scale": {
+      "value": 0.02,
+      "min": 0.01,
+      "max": 1.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_aim": {
+      "value": 2.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "close_threshold": {
+      "value": 0.03,
+      "min": 0.015,
+      "max": 1.5,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_close": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "close_temp": {
+      "value": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_force": {
+      "value": 5.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "force_temp": {
+      "value": 0.2,
+      "min": 0.2,
+      "max": 0.2,
+      "description": "regex-extracted from params.get default"
+    }
+  },
+  "params": {
+    "w_reach": 30.0,
+    "reach_temp": 5.0,
+    "action_scale": 0.02,
+    "w_aim": 8.0,
+    "close_threshold": 0.05,
+    "w_close": 40.0,
+    "close_temp": 10.0,
+    "w_force": 2.5,
+    "force_temp": 0.2
+  }
+}

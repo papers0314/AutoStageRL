@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "iter": 2,
+    "stage": "grasp_and_lift",
+    "resp": 3
+  },
+  "schema": {
+    "w_hold": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "auto-extracted from hold (w)"
+    },
+    "w_lift": {
+      "value": 20.0,
+      "min": 10.0,
+      "max": 1000.0,
+      "description": "auto-extracted from lift (w)"
+    }
+  },
+  "params": {
+    "w_hold": 10.0,
+    "w_lift": 20.0
+  }
+}

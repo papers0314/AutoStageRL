@@ -1,0 +1,80 @@
+{
+  "_meta": {
+    "stage": "lift",
+    "note": "steady and rate penalties on the lift reward"
+  },
+  "schema": {
+    "w_grasp": {
+      "value": 10.0,
+      "min": 2.5,
+      "max": 250.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_up": {
+      "value": 40.0,
+      "min": 25.0,
+      "max": 2500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_height": {
+      "value": 150.0,
+      "min": 100.0,
+      "max": 10000.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_vel": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_success": {
+      "value": 100.0,
+      "min": 50.0,
+      "max": 5000.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "dist_temp": {
+      "value": 10.0,
+      "min": 10.0,
+      "max": 10.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "max_force": {
+      "value": 30.0,
+      "min": 15.0,
+      "max": 1500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "soft_max_force": {
+      "value": 10.0,
+      "min": 5.0,
+      "max": 500.0,
+      "description": "regex-extracted from params.get default"
+    },
+    "w_steady": {
+      "value": 25.0,
+      "min": 10.0,
+      "max": 200.0,
+      "description": "sideways + wrist command cost while held"
+    },
+    "w_rate": {
+      "value": 10.0,
+      "min": 2.0,
+      "max": 100.0,
+      "description": "arm command change cost while held"
+    }
+  },
+  "params": {
+    "w_grasp": 10.0,
+    "w_up": 40.0,
+    "w_height": 150.0,
+    "w_vel": 10.0,
+    "w_success": 100.0,
+    "dist_temp": 10.0,
+    "max_force": 30.0,
+    "soft_max_force": 10.0,
+    "w_steady": 25.0,
+    "w_rate": 10.0
+  }
+}

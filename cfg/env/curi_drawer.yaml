@@ -1,0 +1,4 @@
+task: CURIDrawer
+env_name: curi_drawer
+description: to perform human task shown in the demonstration video
+human_video: task-level/data/video/drawer_demo.mp4

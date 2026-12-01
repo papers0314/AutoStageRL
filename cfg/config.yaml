@@ -1,0 +1,110 @@
+defaults:
+  - _self_
+  - env: b1z1_pickmulti
+  - override hydra/launcher: basic
+  - override hydra/output: default
+
+hydra:
+  job:
+    chdir: True
+  run:
+    dir: outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}
+
+# LLM (adapter: Gemini-3-Pro via Replicate)
+model: google/gemini-3.1-pro
+temperature: 1.0
+suffix: VANILLA
+
+# Eureka (preserved from upstream)
+iteration: 3
+sample: 2
+max_iterations: 5000
+full_max_iterations: 20000
+# Number of GPUs to distribute candidate training across (round-robin by response_id).
+# Default 1 = all on cuda:0. Set to 2 to split candidates across cuda:0 and cuda:1.
+num_gpus: 1
+# GPU for the winner's full training and its rollout videos, after the samples finish.
+# Samples stay on the num_gpus round-robin. 1 = cuda:1.
+train_gpu: 1
+num_eval: 0
+capture_video: False
+
+# Resume from a pre-trained checkpoint at a specific iteration.
+# When start_iter > 0 and start_checkpoint is set, the outer loop skips
+# iters [0..start_iter-1] entirely and iter `start_iter` resumes from the
+# given checkpoint instead of looking for `winner_iter{start_iter-1}/`.
+# Useful for skipping finished stages and starting the next one from a given checkpoint.
+start_iter: 0
+start_checkpoint: null
+# Stop after the stage plan is written (stage-plan studies; no reward generation or training).
+plan_only: false
+
+
+# Human demo video. Each task's default is env.human_video (cfg/env/<env>.yaml); set this to override it.
+human_video: null
+
+# Stage scaffold (irreducible adapter for long-horizon task)
+stages: [] # populated at runtime from the VLM stage_plan
+
+# Human-written scaffold for the Eureka baseline (vlm.use_scaffold_stage_text=true,
+# vlm.use_auto_stages=false).
+eureka_scaffold_stages:
+  - name: navigation
+    mask_arm: true
+    resume_from_prev: false
+    description: |
+      Walk the quadruped base toward the table while the arm is locked.
+      Stop at approximately 0.7m from the cube (within arm's reach).
+  - name: manipulation
+    mask_arm: false
+    resume_from_prev: true
+    description: |
+      With the base near the table, reach the manipulator to the cube,
+      grasp it, and lift it off the table.
+  - name: full_task
+    mask_arm: false
+    resume_from_prev: true
+    description: |
+      Complete pick-and-lift: walk the base, reach, grasp, lift.
+
+# wandb (preserved)
+use_wandb: False
+wandb_username: ""
+wandb_project: ""
+
+# ============================================================
+# Mid-training refinement. Off unless a flag below is set.
+# ============================================================
+vlm:
+  use_video: false              # 1. iter 0 video frames as VLM input
+  use_stage_prompts: false      # 2. per-stage prompt addenda + obs docs
+  use_gates: false              # 3. gates + autofix + patch retry
+  use_multi_component_fitness: false  # 4. multi-component fitness ranking
+  use_micro_iter: false         # 5. Path B kill-and-resume micro-iter
+  use_task_analysis_caching: false # 6. cache iter-0 task_analysis, inject into iter 1+ prompts
+  use_additive_composition: false
+  use_auto_stages: true
+  use_scaffold_stage_text: false  # Eureka baseline: load eureka_scaffold_stages, name the stage in each round's request
+  freeze_written_params: true   # compose frozen stages at written weights; micro-iter escalation stays stage-scoped
+
+  # Per-piece config (only consulted when corresponding flag is true)
+  num_video_frames: 10
+  plan_text: null               # one-line task text for the stage-plan pre-pass instead of video frames
+  gate_max_retries: 6
+  micro_iter_substeps: 6666     # pause interval when it splits the stage budget into micro_iter_count blocks
+  micro_iter_count: 3           # retunes per stage, including one before training and none after the last block
+  lift_resume_lr: 5.0e-5        # resume LR for LIFT stage only (nav/manip use 5e-4).
+                                # A converged grasp policy collapses under a 5e-4 first
+                                # update at the manip->lift boundary; 5e-5 keeps it stable.
+  entropy_loss_scale: 0.0       # PPO entropy bonus. Set >0 on the lift stage so a
+                                # converged grasp policy keeps exploring.
+                                # Typical range 0.005-0.02. Applied only when stage_name is lift.
+  # Fitness weights for multi-component ranking (use_multi_component_fitness)
+  fitness:
+    w_success: 100.0           # weight on overall task success rate (0..1)
+    w_active_components: 1.0   # weight on count of reward components that vary
+    w_episode_length: 0.1      # weight on mean episode length (env steps)
+    w_collapse: -10.0          # penalty when most rollouts terminate immediately
+    active_threshold: 0.0001   # |max - min| > this; values are per-step-normalized so threshold is small
+    w_magnitude: 5.0           # weight on sum of active component magnitudes (small tiebreaker; behavior_score is the primary signal)
+
